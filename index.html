@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outils du CEN Corse</title>
+<meta name="description" content="Les outils numériques du Conservatoire d'espaces naturels de Corse : base de données, validation, application terrain, suivi des projets, charte graphique.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Couleurs du logo CEN Corse */
+    --vert: #78b01c;
+    --vert-texte: #4c7a0e;
+    --vert-fond: #eef5e1;
+    --bleu: #0a4593;
+    --bleu-texte: #0a4593;
+    --bleu-fond: #e5edf8;
+    --orange: #d9781a;
+    --orange-texte: #a4570b;
+    --orange-fond: #fbeee0;
+
+    --encre: #0d1b27;
+    --texte: #22323f;
+    --texte-2: #4a5b68;
+    --discret: #6b7a85;
+    --papier: #f3f5f0;
+    --carte: #ffffff;
+    --ligne: #dde3dc;
+    --ligne-forte: #c3ccc4;
+
+    --rayon: 14px;
+    --ombre: 0 1px 2px rgba(13, 27, 39, .05), 0 1px 1px rgba(13, 27, 39, .03);
+    --ombre-survol: 0 14px 34px -14px rgba(13, 27, 39, .22), 0 2px 6px rgba(13, 27, 39, .06);
+
+    --serif: "Source Serif 4", Georgia, serif;
+    --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--papier);
+    color: var(--texte);
+    font: 400 16px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2.5px solid var(--bleu); outline-offset: 3px; border-radius: 6px; }
+
+  .bande { display: grid; grid-template-columns: 5fr 3fr 1fr; height: 5px; }
+  .bande span:nth-child(1) { background: var(--vert); }
+  .bande span:nth-child(2) { background: var(--bleu); }
+  .bande span:nth-child(3) { background: var(--orange); }
+
+  .conteneur { width: min(1140px, 100% - 40px); margin-inline: auto; }
+
+  /* En-tête */
+  header.haut { padding: 26px 0 0; }
+  .haut .conteneur { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .logo img { display: block; height: 50px; width: auto; }
+  .etiquette {
+    font: 500 11.5px/1 var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--discret);
+    border: 1px solid var(--ligne-forte);
+    padding: 7px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Introduction */
+  .intro { padding: 64px 0 40px; }
+  .surtitre {
+    font: 500 12px/1 var(--mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--vert-texte);
+    margin: 0 0 18px;
+  }
+  h1 {
+    font: 600 clamp(34px, 5.2vw, 56px)/1.04 var(--serif);
+    letter-spacing: -.015em;
+    color: var(--encre);
+    margin: 0;
+    max-width: 17ch;
+    text-wrap: balance;
+  }
+  h1 em { font-style: italic; font-weight: 500; color: var(--bleu); }
+  .chapeau {
+    font-size: 18px;
+    color: var(--texte-2);
+    max-width: 58ch;
+    margin: 20px 0 0;
+    text-wrap: pretty;
+  }
+
+  .barre {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px;
+    margin-top: 34px;
+  }
+  .recherche { position: relative; flex: 0 1 420px; min-width: 260px; }
+  .recherche svg { position: absolute; left: 15px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--discret); pointer-events: none; }
+  .recherche input {
+    width: 100%;
+    font: 400 15.5px var(--sans);
+    color: var(--encre);
+    background: var(--carte);
+    border: 1px solid var(--ligne-forte);
+    border-radius: 12px;
+    padding: 13px 44px 13px 44px;
+    box-shadow: var(--ombre);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .recherche input::placeholder { color: var(--discret); }
+  .recherche input:focus { outline: none; border-color: var(--bleu); box-shadow: 0 0 0 4px rgba(10, 69, 147, .12); }
+  .recherche kbd {
+    position: absolute; right: 12px; top: 50%; translate: 0 -50%;
+    font: 500 12px/1 var(--mono); color: var(--discret);
+    border: 1px solid var(--ligne-forte); border-bottom-width: 2px; border-radius: 6px; padding: 4px 7px;
+    background: var(--papier);
+  }
+  .recherche input:not(:placeholder-shown) + kbd { display: none; }
+  .compteurs { display: flex; gap: 18px; font: 500 13px/1 var(--mono); color: var(--texte-2); }
+  .compteurs span { white-space: nowrap; }
+  .compteurs b { font-weight: 500; color: var(--encre); }
+  .compteurs .pt { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+
+  /* Sections */
+  main { padding-bottom: 80px; }
+  section.famille { padding-top: 46px; }
+  .famille-tete {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 16px;
+    padding-bottom: 16px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--ligne);
+  }
+  .famille-num { font: 500 13px/1 var(--mono); color: var(--teinte-texte); }
+  .famille-tete h2 { font: 600 26px/1.15 var(--serif); color: var(--encre); margin: 0; letter-spacing: -.01em; }
+  .famille-tete p { grid-column: 2; margin: 6px 0 0; color: var(--texte-2); font-size: 15px; }
+
+  .vert   { --teinte: var(--vert);   --teinte-texte: var(--vert-texte);   --teinte-fond: var(--vert-fond); }
+  .bleu   { --teinte: var(--bleu);   --teinte-texte: var(--bleu-texte);   --teinte-fond: var(--bleu-fond); }
+  .orange { --teinte: var(--orange); --teinte-texte: var(--orange-texte); --teinte-fond: var(--orange-fond); }
+
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+
+  /* Cartes */
+  .outil {
+    position: relative;
+    display: flex; flex-direction: column;
+    background: var(--carte);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon);
+    padding: 22px 22px 18px;
+    box-shadow: var(--ombre);
+    transition: transform .2s cubic-bezier(.2, .7, .2, 1), box-shadow .2s, border-color .2s;
+    animation: entree .5s cubic-bezier(.2, .7, .2, 1) both;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+  .outil::before {
+    content: ""; position: absolute; left: 22px; right: 22px; top: -1px; height: 3px;
+    border-radius: 0 0 3px 3px; background: var(--teinte); opacity: 0; transition: opacity .2s;
+  }
+  .outil.actif:hover { transform: translateY(-3px); box-shadow: var(--ombre-survol); border-color: var(--ligne-forte); }
+  .outil.actif:hover::before { opacity: 1; }
+  .outil.attente { background: transparent; border-style: dashed; border-color: var(--ligne-forte); box-shadow: none; }
+
+  @keyframes entree { from { opacity: 0; transform: translateY(10px); } }
+
+  .outil-tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .pictogramme {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: var(--teinte-fond); color: var(--teinte-texte);
+  }
+  .pictogramme svg { width: 26px; height: 26px; }
+
+  .statut {
+    display: inline-flex; align-items: center; gap: 7px;
+    font: 500 11.5px/1 var(--mono); letter-spacing: .02em;
+    padding: 6px 9px; border-radius: 999px;
+    background: var(--papier); color: var(--texte-2); border: 1px solid var(--ligne);
+    white-space: nowrap;
+  }
+  .statut i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .statut.en-ligne { color: #2c6e1b; background: #edf6e8; border-color: #d3e8c8; }
+  .statut.en-ligne i { animation: pouls 2.4s ease-in-out infinite; }
+  .statut.beta { color: #8a5a00; background: #fbf3e0; border-color: #efdfb8; }
+  .statut.en-preparation { color: var(--discret); }
+  .statut.en-preparation i { background: transparent; border: 1.5px solid currentColor; width: 8px; height: 8px; }
+  @keyframes pouls { 0%, 100% { box-shadow: 0 0 0 0 rgba(44, 110, 27, .35); } 50% { box-shadow: 0 0 0 4px rgba(44, 110, 27, 0); } }
+
+  .outil h3 { font: 600 20px/1.25 var(--sans); color: var(--encre); margin: 0; letter-spacing: -.01em; }
+  .outil h3 a { text-decoration: none; }
+  .outil.actif h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--rayon); }
+  .outil h3 a:focus-visible { outline: none; }
+  .outil h3 a:focus-visible::after { outline: 2.5px solid var(--bleu); outline-offset: 3px; }
+  .accroche { margin: 8px 0 0; color: var(--texte); font-size: 15.5px; text-wrap: pretty; }
+  .description { margin: 8px 0 0; color: var(--texte-2); font-size: 14px; line-height: 1.55; text-wrap: pretty; }
+
+  .contenu { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .contenu li {
+    font-size: 13px; color: var(--texte-2);
+    background: var(--carte); border: 1px solid var(--ligne);
+    padding: 5px 10px; border-radius: 8px;
+  }
+
+  .outil-pied {
+    margin-top: auto; padding-top: 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 400 12px/1.4 var(--mono); color: var(--discret); }
+  .meta span { display: inline-flex; align-items: center; gap: 5px; }
+  .meta svg { width: 13px; height: 13px; }
+  .meta .maj:empty { display: none; }
+  .actions { display: flex; align-items: center; gap: 8px; position: relative; z-index: 1; }
+  .ouvrir {
+    display: inline-flex; align-items: center; gap: 6px;
+    font: 600 14px/1 var(--sans); color: var(--teinte-texte);
+    pointer-events: none;
+  }
+  .ouvrir svg { width: 16px; height: 16px; transition: transform .2s; }
+  .outil.actif:hover .ouvrir svg { transform: translateX(3px); }
+  .lien-code {
+    display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px;
+    color: var(--discret); text-decoration: none; transition: background .15s, color .15s;
+  }
+  .lien-code:hover { background: var(--papier); color: var(--encre); }
+  .lien-code svg { width: 17px; height: 17px; }
+  .note { font-size: 12.5px; color: var(--discret); margin: 10px 0 0; }
+  .note a { position: relative; z-index: 1; }
+  .bientot { font: 500 13px/1 var(--sans); color: var(--discret); }
+
+  .vide {
+    display: none;
+    text-align: center; padding: 60px 20px; color: var(--texte-2);
+    border: 1px dashed var(--ligne-forte); border-radius: var(--rayon); margin-top: 46px;
+  }
+  .vide b { color: var(--encre); }
+
+  footer {
+    border-top: 1px solid var(--ligne);
+    padding: 26px 0 40px;
+    font-size: 13.5px; color: var(--discret);
+  }
+  footer .conteneur { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 640px) {
+    .intro { padding: 44px 0 24px; }
+    .logo img { height: 40px; }
+    .etiquette { display: none; }
+    .grille { grid-template-columns: 1fr; }
+    .compteurs { gap: 14px; font-size: 12px; flex-wrap: wrap; }
+    .recherche kbd { display: none; }
+    .recherche { flex-basis: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="bande" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="haut">
+    <div class="conteneur">
+      <a class="logo" href="./" aria-label="Accueil des outils du CEN Corse">
+        <img src="assets/logo.png" alt="Conservatoire d'espaces naturels de Corse" width="560" height="179">
+      </a>
+      <span class="etiquette">Outils internes</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="conteneur">
+      <section class="intro">
+        <p class="surtitre">Boîte à outils · CEN Corse</p>
+        <h1>Tous nos outils, <em>au même endroit.</em></h1>
+        <p class="chapeau">Données naturalistes, suivi des projets, charte graphique : retrouvez ici les outils numériques du Conservatoire. La liste s'enrichit au fil des nouveaux outils.</p>
+
+        <div class="barre">
+          <label class="recherche">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+            <input id="recherche" type="search" placeholder="Chercher un outil…" autocomplete="off" aria-label="Chercher un outil">
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <div class="compteurs" id="compteurs" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <div id="familles"></div>
+
+      <div class="vide" id="vide">
+        Aucun outil ne correspond à « <b id="vide-terme"></b> ».
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="conteneur">
+      <span>Conservatoire d'espaces naturels de Corse · outils numériques internes</span>
+      <span id="annee"></span>
+    </div>
+  </footer>
+
+  <script src="outils.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var ICONES = {
+      base: '<ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5V12c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8V5.5"/><path d="M5 12v6.5c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8V12"/>',
+      registre: '<rect x="5" y="4" width="14" height="17" rx="2.2"/><path d="M9.5 4V2.8h5V4"/><path d="m8.6 12.6 2.3 2.3 4.6-4.7"/>',
+      terrain: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.4"/><path d="M12 16s-3-2.6-3-5.1a3 3 0 0 1 6 0C15 13.4 12 16 12 16z"/><circle cx="12" cy="10.8" r=".9"/>',
+      charge: '<path d="M4 3.5v16.5h16.5"/><rect x="7" y="6" width="7.5" height="2.8" rx="1.1"/><rect x="10.5" y="10.6" width="8.5" height="2.8" rx="1.1"/><rect x="8" y="15.2" width="5" height="2.8" rx="1.1"/>',
+      charte: '<path d="M12 3a9 9 0 1 0 0 18c1.15 0 1.8-.8 1.8-1.7 0-.45-.17-.85-.47-1.17-.3-.32-.5-.73-.5-1.2 0-.95.8-1.73 1.75-1.73H16.4A4.6 4.6 0 0 0 21 10.6C21 6.4 17 3 12 3z"/><circle cx="7.6" cy="11.2" r="1.25"/><circle cx="10.2" cy="7" r="1.25"/><circle cx="15.2" cy="7.6" r="1.25"/>',
+      carte: '<path d="m9 4-5 2v14l5-2 6 2 5-2V4l-5 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+      doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'
+    };
+    var FLECHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    var CADENAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
+    var HORLOGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+    var CODE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>';
+    var STATUTS = { "en-ligne": "En ligne", "beta": "Bêta", "en-preparation": "En préparation" };
+
+    var cat = window.CEN_OUTILS || { sections: [], outils: [] };
+
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function sansAccents(s) {
+      return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    }
+    function picto(cle) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONES[cle] || ICONES.doc) + "</svg>";
+    }
+    function lienDepot(o) {
+      return "https://github.com/" + o.depot + (o.chemin ? "/tree/main/" + o.chemin : "");
+    }
+
+    function carte(o, i) {
+      var actif = o.statut !== "en-preparation" && o.lien;
+      var h = '<article class="outil ' + (actif ? "actif" : "attente") + '" style="--i:' + i + '" data-id="' + esc(o.id) + '">';
+      h += '<div class="outil-tete"><div class="pictogramme">' + picto(o.icone) + "</div>";
+      h += '<span class="statut ' + esc(o.statut) + '"><i></i>' + esc(STATUTS[o.statut] || o.statut) + "</span></div>";
+      h += "<h3>" + (actif ? '<a href="' + esc(o.lien) + '" target="_blank" rel="noopener">' + esc(o.nom) + "</a>" : esc(o.nom)) + "</h3>";
+      h += '<p class="accroche">' + esc(o.accroche) + "</p>";
+      if (o.description) h += '<p class="description">' + esc(o.description) + "</p>";
+      if (o.contenu && o.contenu.length) {
+        h += '<ul class="contenu">' + o.contenu.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
+      }
+      (o.liens || []).forEach(function (l) {
+        h += '<p class="note">' + (l.url ? '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>" : esc(l.label)) + "</p>";
+      });
+      h += '<div class="outil-pied"><div class="meta">';
+      if (o.acces) h += "<span>" + CADENAS + esc(o.acces) + "</span>";
+      if (o.depot) h += '<span class="maj" data-depot="' + esc(o.depot) + '" data-chemin="' + esc(o.chemin || "") + '"></span>';
+      h += '</div><div class="actions">';
+      if (o.depot) h += '<a class="lien-code" href="' + esc(lienDepot(o)) + '" target="_blank" rel="noopener" title="Code source sur GitHub" aria-label="Code source de ' + esc(o.nom) + ' sur GitHub">' + CODE + "</a>";
+      h += actif ? '<span class="ouvrir" aria-hidden="true">Ouvrir' + FLECHE + "</span>" : '<span class="bientot">Bientôt disponible</span>';
+      h += "</div></div></article>";
+      return h;
+    }
+
+    function rendre() {
+      var html = "";
+      var i = 0;
+      cat.sections.forEach(function (s) {
+        var liste = cat.outils.filter(function (o) { return o.section === s.id; });
+        if (!liste.length) return;
+        html += '<section class="famille ' + esc(s.teinte) + '" data-section="' + esc(s.id) + '" aria-labelledby="t-' + esc(s.id) + '">';
+        html += '<div class="famille-tete"><span class="famille-num">' + esc(s.num) + '</span><h2 id="t-' + esc(s.id) + '">' + esc(s.titre) + "</h2>";
+        if (s.intro) html += "<p>" + esc(s.intro) + "</p>";
+        html += '</div><div class="grille">';
+        liste.forEach(function (o) {
+          html += carte(o, i++);
+        });
+        html += "</div></section>";
+      });
+      document.getElementById("familles").innerHTML = html;
+
+      var enLigne = cat.outils.filter(function (o) { return o.statut === "en-ligne" || o.statut === "beta"; }).length;
+      var prep = cat.outils.length - enLigne;
+      document.getElementById("compteurs").innerHTML =
+        "<span><b>" + cat.outils.length + "</b> outils</span>" +
+        '<span><i class="pt" style="background:#3f8f22"></i><b>' + enLigne + "</b> disponibles</span>" +
+        (prep ? '<span><i class="pt" style="border:1.5px solid var(--discret)"></i><b>' + prep + "</b> en préparation</span>" : "");
+    }
+
+    /* Recherche */
+    var index = {};
+    cat.outils.forEach(function (o) {
+      index[o.id] = sansAccents([o.nom, o.accroche, o.description, o.motsCles, (o.contenu || []).join(" ")].join(" "));
+    });
+    function filtrer(terme) {
+      var mots = sansAccents(terme).trim().split(/\s+/).filter(Boolean);
+      var total = 0;
+      document.querySelectorAll(".famille").forEach(function (sec) {
+        var n = 0;
+        sec.querySelectorAll(".outil").forEach(function (el) {
+          var ok = mots.every(function (m) { return index[el.dataset.id].indexOf(m) !== -1; });
+          el.hidden = !ok;
+          if (ok) n++;
+        });
+        sec.hidden = n === 0;
+        total += n;
+      });
+      document.getElementById("vide").style.display = total ? "none" : "block";
+      document.getElementById("vide-terme").textContent = terme;
+    }
+
+    /* Date de dernière mise à jour, lue sur GitHub */
+    var rtf = new Intl.RelativeTimeFormat("fr", { numeric: "auto" });
+    function ilYa(date) {
+      var s = (date - Date.now()) / 1000;
+      var pas = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
+      for (var k = 0; k < pas.length; k++) {
+        if (Math.abs(s) >= pas[k][1]) return rtf.format(Math.round(s / pas[k][1]), pas[k][0]);
+      }
+      return "à l'instant";
+    }
+    var requetes = {};
+    function derniereMaj(depot, chemin) {
+      var cle = "cen-maj:" + depot + ":" + chemin;
+      if (requetes[cle]) return requetes[cle];
+      var memo = null;
+      try { memo = sessionStorage.getItem(cle); } catch (e) {}
+      if (memo) return (requetes[cle] = Promise.resolve(memo));
+      var url = "https://api.github.com/repos/" + depot + "/commits?per_page=1" + (chemin ? "&path=" + encodeURIComponent(chemin) : "");
+      return (requetes[cle] = fetch(url, { headers: { Accept: "application/vnd.github+json" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var d = j && j[0] && j[0].commit && j[0].commit.committer && j[0].commit.committer.date;
+          if (d) { try { sessionStorage.setItem(cle, d); } catch (e) {} }
+          return d || null;
+        })
+        .catch(function () { return null; }));
+    }
+    function afficherMaj() {
+      document.querySelectorAll(".maj[data-depot]").forEach(function (el) {
+        derniereMaj(el.dataset.depot, el.dataset.chemin).then(function (d) {
+          if (!d) return;
+          var date = new Date(d);
+          el.innerHTML = HORLOGE + "Mis à jour " + ilYa(date);
+          el.title = date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+        });
+      });
+    }
+
+    rendre();
+    afficherMaj();
+    document.getElementById("annee").textContent = new Date().getFullYear();
+
+    var champ = document.getElementById("recherche");
+    champ.addEventListener("input", function () { filtrer(champ.value); });
+    champ.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { champ.value = ""; filtrer(""); champ.blur(); }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "/" && document.activeElement !== champ && !/input|textarea|select/i.test(document.activeElement.tagName)) {
+        e.preventDefault();
+        champ.focus();
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
