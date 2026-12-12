@@ -9,6 +9,7 @@
  *   accroche    une phrase : à quoi ça sert
  *   description deux ou trois lignes de plus (facultatif)
  *   icone       une clé de ICONES dans index.html : base, registre, terrain, charge, charte, carte, doc
+ *   logo        image propre à l'outil (assets/…), affichée à la place du pictogramme (facultatif)
  *   statut      "en-ligne" | "beta" | "en-preparation"
  *   lien        adresse de l'outil (vide si en préparation)
  *   acces       mention courte sur l'accès : "Compte CEN", "Mot de passe partagé"… (facultatif)
@@ -51,6 +52,7 @@ window.CEN_OUTILS = {
       accroche: "Consulter et interroger l'ensemble des observations naturalistes du CEN Corse.",
       description: "Recherche par espèce, commune ou site, cartes, fiches espèces et exports.",
       icone: "base",
+      logo: "assets/logo-bdd.svg",
       statut: "en-ligne",
       lien: "https://geyssa.github.io/CEN_CORSE_BDD/",
       acces: "Accès protégé",

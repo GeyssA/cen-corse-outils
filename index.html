@@ -185,6 +185,8 @@
     background: var(--teinte-fond); color: var(--teinte-texte);
   }
   .pictogramme svg { width: 26px; height: 26px; }
+  .pictogramme.logo-outil { background: none; }
+  .pictogramme.logo-outil img { width: 48px; height: 48px; display: block; }
 
   .statut {
     display: inline-flex; align-items: center; gap: 7px;
@@ -356,7 +358,7 @@
     function carte(o, i) {
       var actif = o.statut !== "en-preparation" && o.lien;
       var h = '<article class="outil ' + (actif ? "actif" : "attente") + '" style="--i:' + i + '" data-id="' + esc(o.id) + '">';
-      h += '<div class="outil-tete"><div class="pictogramme">' + picto(o.icone) + "</div>";
+      h += '<div class="outil-tete">' + (o.logo ? '<div class="pictogramme logo-outil"><img src="' + esc(o.logo) + '" alt="" width="48" height="48"></div>' : '<div class="pictogramme">' + picto(o.icone) + '</div>');
       h += '<span class="statut ' + esc(o.statut) + '"><i></i>' + esc(STATUTS[o.statut] || o.statut) + "</span></div>";
       h += "<h3>" + (actif ? '<a href="' + esc(o.lien) + '" target="_blank" rel="noopener">' + esc(o.nom) + "</a>" : esc(o.nom)) + "</h3>";
       h += '<p class="accroche">' + esc(o.accroche) + "</p>";
