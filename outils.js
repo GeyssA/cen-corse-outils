@@ -29,15 +29,22 @@ window.CEN_OUTILS = {
       teinte: "vert"
     },
     {
-      id: "pilotage",
+      id: "cartes",
       num: "02",
+      titre: "Cartes interactives",
+      intro: "Répartitions, sites et parcours, à consulter en ligne.",
+      teinte: "vert"
+    },
+    {
+      id: "pilotage",
+      num: "03",
       titre: "Pilotage des projets",
       intro: "Plans de charge, temps passés, avancement.",
       teinte: "bleu"
     },
     {
       id: "identite",
-      num: "03",
+      num: "04",
       titre: "Identité & communication",
       intro: "Logo, couleurs, typographies et modèles de documents.",
       teinte: "orange"
@@ -66,6 +73,7 @@ window.CEN_OUTILS = {
       accroche: "Vérifier, corriger et valider les données avant leur diffusion.",
       description: "Fiches détaillées, correction de position sur carte, validation en lot, journal des modifications, export CSV.",
       icone: "registre",
+      logo: "assets/logo-registre.svg",
       statut: "en-ligne",
       lien: "https://geyssa.github.io/cen-corse-app/",
       acces: "Accès protégé",
@@ -86,12 +94,26 @@ window.CEN_OUTILS = {
       motsCles: "app mobile android iphone saisie terrain observation dictee"
     },
     {
+      id: "serpentinites",
+      section: "cartes",
+      nom: "Flore des serpentinites",
+      accroche: "Carte de répartition de la flore des serpentinites en Haute-Corse.",
+      description: "Espèces recensées, domaines serpentinitiques, zones amiantifères et sentier du Cap Corse, en sept étapes de Macinaggio à Bastia.",
+      icone: "carte",
+      logo: "assets/logo-serpentinites.svg",
+      statut: "en-ligne",
+      lien: "https://geyssa.github.io/Serpentinites_2024_QR/",
+      depot: "GeyssA/Serpentinites_2024_QR",
+      motsCles: "serpentinites flore botanique carte repartition cap corse sentier amiante haute-corse"
+    },
+    {
       id: "proview",
       section: "pilotage",
       nom: "ProView — plans de charge",
       accroche: "Suivre l'avancement des projets par rapport au plan de charge annuel.",
       description: "À partir du plan de charge de début d'année (jours prévus par personne et par projet) et des temps saisis dans Eurécia : réalisé contre prévu, projets en retard ou en avance, charge de chacun.",
       icone: "charge",
+      logo: "assets/logo-proview.svg",
       statut: "beta",
       lien: "https://geyssa.github.io/ProView/",
       depot: "GeyssA/ProView",
