@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Arbre des compétences · CEN Corse</title>
+<link rel="icon" type="image/svg+xml" href="../assets/logo-competences.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-competences-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --vert: #78b01c; --vert-texte: #4c7a0e; --bleu: #0a4593; --orange: #d9781a;
+    --encre: #0d1b27; --texte: #22323f; --texte-2: #4a5b68; --discret: #6b7a85;
+    --papier: #f3f5f0; --carte: #ffffff; --ligne: #dde3dc; --ligne-forte: #c3ccc4;
+    --rayon: 14px;
+    --ombre: 0 1px 2px rgba(13, 27, 39, .05), 0 1px 1px rgba(13, 27, 39, .03);
+    --serif: "Source Serif 4", Georgia, serif;
+    --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    /* domaines : palette catégorielle validée (ordre fixe, daltonisme) */
+    --d1: #257de0; --d2: #f47230; --d3: #00b894; --d4: #f2a600;
+    --d5: #ee7fac; --d6: #008a17; --d7: #6a4ce2; --d8: #ec4647;
+    /* niveaux : rampe séquentielle verte */
+    --n1: #dcebc4; --n2: #8fc24a; --n3: #3f6f0c;
+    /* diagnostics (statuts réservés, toujours avec un libellé) */
+    --ok: #1c7a1a; --ok-fond: #e8f5e6; --fragile: #985600; --fragile-fond: #fcf1dc; --manque: #b42324; --manque-fond: #fdecec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papier); color: var(--texte); font: 400 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2.5px solid var(--bleu); outline-offset: 2px; border-radius: 6px; }
+  [hidden] { display: none !important; }
+  .bande { display: grid; grid-template-columns: 5fr 3fr 1fr; height: 5px; }
+  .bande span:nth-child(1) { background: var(--vert); } .bande span:nth-child(2) { background: var(--bleu); } .bande span:nth-child(3) { background: var(--orange); }
+  .conteneur { width: min(1380px, 100% - 40px); margin-inline: auto; }
+
+  header.haut { padding: 22px 0 0; }
+  .haut .conteneur { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .retour { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--discret); text-decoration: none; padding: 8px 12px; border: 1px solid var(--ligne-forte); border-radius: 999px; }
+  .retour:hover { color: var(--encre); border-color: var(--encre); }
+  .haut img { height: 44px; display: block; }
+
+  .intro { padding: 38px 0 22px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+  .surtitre { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--vert-texte); margin: 0 0 14px; }
+  h1 { font: 600 clamp(32px, 4.6vw, 50px)/1.05 var(--serif); letter-spacing: -.015em; color: var(--encre); margin: 0; }
+  .intro p.lead { margin: 14px 0 0; color: var(--texte-2); font-size: 16.5px; max-width: 60ch; }
+  .methode { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: m; }
+  .methode li { counter-increment: m; display: grid; grid-template-columns: 30px 1fr; gap: 10px; font-size: 14px; color: var(--texte-2); }
+  .methode li::before { content: counter(m, decimal-leading-zero); font: 500 12px/22px var(--mono); color: var(--discret); border-top: 1px solid var(--ligne-forte); }
+  .methode b { color: var(--encre); font-weight: 600; }
+
+  .barre { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--papier) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--ligne); }
+  .barre .conteneur { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; min-height: 56px; }
+  .onglets { display: flex; gap: 2px; }
+  .onglets button { border: 0; background: none; padding: 16px 12px 14px; cursor: pointer; font-weight: 500; color: var(--texte-2); border-bottom: 2px solid transparent; }
+  .onglets button[aria-selected="true"] { color: var(--encre); border-bottom-color: var(--encre); }
+  .onglets button:hover { color: var(--encre); }
+  .compteurs { margin-left: auto; display: flex; gap: 14px; flex-wrap: wrap; font: 400 12px/1.4 var(--mono); color: var(--discret); }
+  .compteurs b { color: var(--encre); font-weight: 500; }
+  .compteurs span { display: inline-flex; align-items: center; gap: 5px; }
+  .actions-globales { display: flex; gap: 6px; }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--ligne-forte); background: var(--carte); cursor: pointer; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .btn:hover { border-color: var(--encre); }
+  .btn.plein { background: var(--encre); color: #fff; border-color: var(--encre); }
+  .btn.fantome { background: none; border-color: transparent; color: var(--discret); }
+  .btn.fantome:hover { color: var(--manque); }
+  label.btn input { display: none; }
+
+  main { padding: 22px 0 70px; }
+  .discret { color: var(--discret); font-size: 13px; }
+  .carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon); box-shadow: var(--ombre); }
+
+  /* marqueurs de statut (forme + libellé, jamais la couleur seule) */
+  .m { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .m-acquis { background: var(--encre); }
+  .m-acquerir { border: 2px solid var(--encre); background: var(--carte); }
+  .m-trier { width: 6px; height: 6px; background: var(--ligne-forte); margin: 2px; }
+  .m-ecarte { width: 10px; height: 10px; border-radius: 0; background: linear-gradient(45deg, transparent 43%, var(--discret) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--discret) 43% 57%, transparent 57%); }
+
+  /* ---------------------------------------------------------- arbre */
+  .vue-arbre { display: block; }
+  .aide-arbre { margin: 0 0 12px; font-size: 13.5px; color: var(--texte-2); }
+  #domaines-liste { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+  .dom-btn em { display: block; font: 400 11px var(--mono); font-style: normal; color: var(--discret); margin-top: 4px; }
+  .arbre-cadre { position: relative; overflow: hidden; scroll-margin-top: 70px; }
+  .arbre-outils { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; z-index: 2; pointer-events: none; }
+  .arbre-outils > * { pointer-events: auto; }
+  .seg { display: inline-flex; padding: 2px; border-radius: 10px; background: #eef1ec; border: 1px solid var(--ligne); }
+  .seg button { border: 0; background: none; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--texte-2); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .seg button[aria-pressed="true"], .seg button[aria-checked="true"] { background: var(--carte); color: var(--encre); box-shadow: 0 1px 2px rgba(13, 27, 39, .12); font-weight: 500; }
+  .recherche { display: flex; align-items: center; gap: 6px; background: var(--carte); border: 1px solid var(--ligne-forte); border-radius: 10px; padding: 5px 10px; }
+  .recherche input { border: 0; outline: 0; width: 190px; background: none; font-size: 13px; }
+  .zoom { margin-left: auto; display: flex; gap: 4px; }
+  .zoom button { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--ligne-forte); background: var(--carte); cursor: pointer; font-size: 16px; line-height: 1; }
+  .zoom button:hover { border-color: var(--encre); }
+  #arbre { display: block; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: none; user-select: none; }
+  #arbre.glisse { cursor: grabbing; }
+  .legende { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 12px 18px 16px; border-top: 1px solid var(--ligne); font-size: 12.5px; color: var(--texte-2); }
+  .legende span { display: inline-flex; align-items: center; gap: 6px; }
+  .legende .sep { color: var(--discret); }
+  .legende .alerte { color: var(--fragile); }
+  .legende svg { overflow: visible; }
+  .lg-jfond { stroke: #e7ece5; stroke-width: 5; stroke-linecap: round; } .lg-jplein { stroke: var(--texte-2); stroke-width: 5; stroke-linecap: round; }
+  .lg-jvide { stroke: #b9c3b8; stroke-width: 1.3; stroke-dasharray: 1.5 3.5; } .lg-prio { fill: #fff; stroke: var(--encre); stroke-width: 1.8; } .lg-ecarte { stroke: var(--discret); stroke-width: 1.6; }
+  .lg-plein { fill: var(--encre); } .lg-notions { fill: none; stroke: var(--discret); stroke-width: 1.4; } .lg-trou { fill: #fff; stroke: var(--manque); stroke-width: 2; stroke-dasharray: 2 2; }
+
+  #arbre .reperes circle { fill: none; stroke: #eef1ec; stroke-width: 1; }
+  #arbre .l { fill: none; stroke: var(--c); stroke-linecap: round; }
+  #arbre .l-tronc { stroke-width: 2.6; }
+  #arbre .l-branche { stroke-width: 1.7; opacity: .85; }
+  #arbre .l-feuille { stroke-width: 1; opacity: .55; }
+  #arbre .zone { stroke: transparent; stroke-width: 11; fill: none; }
+  #arbre .t-branche { font: 500 11px var(--sans); fill: var(--texte-2); paint-order: stroke; stroke: var(--carte); stroke-width: 5px; stroke-linejoin: round; letter-spacing: .01em; }
+  #arbre .t-feuille { font: 400 12.5px var(--sans); fill: var(--texte); }
+  #arbre .t-feuille .nb { font: 500 11px var(--mono); fill: var(--discret); }
+  #arbre .f { cursor: pointer; outline: none; }
+  #arbre .f:focus-visible .t-feuille, #arbre .f:hover .t-feuille { fill: var(--encre); font-weight: 600; }
+  /* la tige de chaque feuille est une jauge de 0 à 10 */
+  #arbre .j-fond { fill: none; stroke: #e7ece5; stroke-width: 5; stroke-linecap: round; }
+  #arbre .j-fond.vide { stroke: #c9d2c8; stroke-width: 1.3; stroke-dasharray: 1.5 3.5; }
+  #arbre .j-plein { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; }
+  #arbre .m-pt.prio { fill: var(--carte); stroke: var(--encre); stroke-width: 1.8; }
+  #arbre .m-pt.croix { stroke: var(--discret); stroke-width: 1.4; }
+  #arbre .et-ecarte .t-feuille { fill: var(--discret); opacity: .55; text-decoration: line-through; }
+  #arbre .et-ecarte .l-feuille { opacity: .2; }
+  #arbre .et-anoter .t-feuille { fill: var(--texte-2); }
+  #arbre .f.chemin .j-fond:not(.vide) { stroke: #d9e0d6; }
+  #arbre .m-eq.plein { fill: var(--c); stroke: var(--carte); stroke-width: 1.5; }
+  #arbre .m-eq.plein.ref { stroke: var(--encre); stroke-width: 1.4; }
+  #arbre .m-eq.notions { fill: none; stroke: var(--c); stroke-width: 1.4; }
+  #arbre .m-eq.vide { fill: var(--ligne-forte); }
+  #arbre .m-eq.trou { fill: var(--carte); stroke: var(--manque); stroke-width: 2; stroke-dasharray: 2 2; }
+  #arbre .clade { fill: none; stroke: var(--c); stroke-width: 7; stroke-linecap: butt; }
+  #arbre .t-dom { font: 600 17px var(--serif); fill: var(--encre); cursor: zoom-in; letter-spacing: .005em; }
+  #arbre .t-dom:hover { text-decoration: underline; }
+  #arbre .coeur circle { fill: var(--carte); stroke: var(--ligne-forte); stroke-width: 1; }
+  #arbre .coeur text { text-anchor: middle; }
+  #arbre .coeur .c1 { font: 600 15px var(--serif); fill: var(--encre); }
+  #arbre .coeur .c2 { font: 500 10.5px var(--mono); fill: var(--texte-2); }
+  #arbre .coeur .c3 { font: 400 10px var(--mono); fill: var(--discret); }
+  /* survol : on suit le chemin de la racine à la feuille */
+  #arbre.survol .dom:not(.chemin) { opacity: .45; }
+  #arbre.survol .dom.chemin .f:not(.chemin) { opacity: .45; }
+  #arbre .f.chemin .l-feuille { opacity: 1; stroke-width: 2; }
+  #arbre .pale { opacity: .18; }
+  #arbre .vise .t-feuille { font-weight: 600; fill: var(--encre); }
+  #arbre .sel .t-feuille { font-weight: 700; fill: var(--encre); text-decoration: underline; text-decoration-color: var(--c); }
+  #arbre .sel .l-feuille { opacity: 1; stroke-width: 2.4; }
+
+  .bulle { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; max-width: 250px; background: var(--encre); color: #fff; padding: 9px 11px; border-radius: 10px; font-size: 12.5px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 10px 30px rgba(13, 27, 39, .25); }
+  .bulle b { font-weight: 600; }
+  .bulle span { color: #c9d3d9; }
+  .bulle .tip-st { display: inline-flex; align-items: center; gap: 6px; color: #fff; }
+  .bulle .m-acquis { background: #fff; } .bulle .m-acquerir { border-color: #fff; background: transparent; }
+
+  /* fiche */
+  .fiche { position: absolute; top: 62px; right: 14px; width: 340px; z-index: 4; padding: 20px; max-height: calc(100% - 140px); overflow: auto; box-shadow: 0 18px 50px -12px rgba(13, 27, 39, .28); }
+  .fiche-vide { margin: 0 0 16px; font-size: 13.5px; color: var(--texte-2); }
+  .fiche-vide b { color: var(--encre); }
+  kbd { font: 500 11px var(--mono); border: 1px solid var(--ligne-forte); border-radius: 4px; padding: 1px 4px; }
+  .doms { display: flex; flex-direction: column; gap: 2px; }
+  .dom-btn { display: flex; gap: 10px; align-items: flex-start; text-align: left; border: 0; background: none; padding: 8px; border-radius: 10px; cursor: pointer; }
+  .dom-btn:hover { background: #f4f6f2; }
+  .dom-btn i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-top: 6px; flex: none; }
+  .dom-btn b { display: block; font-weight: 600; font-size: 13.5px; color: var(--encre); }
+  .dom-btn small { display: block; font-size: 12px; color: var(--discret); line-height: 1.4; }
+  .fiche .fermer { float: right; border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: var(--discret); padding: 0 2px; }
+  .fil { margin: 0 0 8px; font: 500 11px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--discret); display: flex; gap: 7px; align-items: baseline; }
+  .fil i { width: 9px; height: 9px; border-radius: 2px; background: var(--c); flex: none; }
+  .fiche h3 { font: 600 22px/1.2 var(--serif); color: var(--encre); margin: 0 0 6px; }
+  .origine { margin: 0 0 16px; font-size: 12.5px; color: var(--discret); }
+  .fiche h4 { margin: 18px 0 8px; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--discret); }
+  .notation { margin: 2px 0 6px; }
+  .repere { margin: 0 0 12px; font-size: 13px; color: var(--texte-2); min-height: 1.5em; }
+  .etats { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* jauge de maîtrise 0-10 : on clique sur la barre, elle se remplit jusqu'à la note */
+  .jauge { display: inline-flex; align-items: center; gap: 5px; }
+  .jauge button { border: 0; padding: 0; margin: 0; cursor: pointer; }
+  .jauge .j0 { width: 20px; height: 18px; border-radius: 5px; background: #eef1ec; font: 500 10.5px/18px var(--mono); color: var(--discret); }
+  .jauge .j0.on { background: var(--encre); color: #fff; }
+  .jsegs { display: inline-flex; flex-direction: row-reverse; gap: 2px; }
+  .jsegs button { width: 12px; height: 18px; background: #e7ece5; border-radius: 2px; }
+  .jsegs button:first-child { border-radius: 2px 5px 5px 2px; }
+  .jsegs button:last-child { border-radius: 5px 2px 2px 5px; }
+  .jsegs button.on { background: var(--c, var(--encre)); }
+  .jsegs:hover button.on { background: #e7ece5; }
+  .jsegs:hover button:hover, .jsegs:hover button:hover ~ button { background: color-mix(in srgb, var(--c, var(--encre)) 55%, #fff); }
+  .jval { font: 600 13px var(--mono); min-width: 20px; text-align: right; color: var(--encre); }
+  .jauge.grand { gap: 7px; }
+  .jauge.grand .j0 { width: 26px; height: 26px; line-height: 26px; font-size: 12px; }
+  .jauge.grand .jsegs button { width: 19px; height: 26px; }
+  .jauge.grand .jval { font: 600 22px var(--serif); min-width: 32px; }
+  .b-prio, .b-ecarte { display: inline-flex; align-items: center; gap: 5px; height: 24px; min-width: 26px; padding: 0 6px; border: 1px solid var(--ligne); border-radius: 7px; background: var(--carte); color: var(--ligne-forte); font-size: 12.5px; cursor: pointer; justify-content: center; }
+  .b-prio:hover, .b-ecarte:hover { border-color: var(--texte-2); color: var(--texte-2); }
+  .b-prio[aria-pressed="true"] { color: #6e4a00; background: #fff3d1; border-color: #e3bf62; }
+  .b-ecarte[aria-pressed="true"] { color: #fff; background: var(--discret); border-color: var(--discret); }
+  .etats .b-prio, .etats .b-ecarte { height: 32px; padding: 0 12px; font-size: 13px; color: var(--texte-2); }
+  .etats .b-prio[aria-pressed="true"] { color: #6e4a00; } .etats .b-ecarte[aria-pressed="true"] { color: #fff; }
+  .gens { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .gens li { display: flex; align-items: center; gap: 9px; font-size: 13.5px; }
+  .gens li span:nth-child(2) { flex: 1; }
+  .av { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #e8eee4; color: var(--vert-texte); font: 600 11px var(--sans); flex: none; }
+  .av.grand { width: 46px; height: 46px; font-size: 16px; }
+  .niv { font: 500 11px/1 var(--mono); padding: 4px 7px; border-radius: 6px; white-space: nowrap; }
+  .niv.n1 { background: var(--n1); color: #33500a; } .niv.n2 { background: var(--n2); color: #1b3000; } .niv.n3 { background: var(--n3); color: #fff; }
+  textarea { width: 100%; border: 1px solid var(--ligne-forte); border-radius: 10px; padding: 8px 10px; resize: vertical; font-size: 13.5px; background: #fbfcfa; }
+
+  /* ---------------------------------------------------------- trier */
+  .tri-tete { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tri-tete p { margin: 0; color: var(--texte-2); max-width: 70ch; font-size: 14px; }
+  .filtres { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .filtres button { border: 1px solid var(--ligne-forte); background: var(--carte); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13px; color: var(--texte-2); }
+  .filtres button span { font: 500 11px var(--mono); color: var(--discret); margin-left: 4px; }
+  .filtres button[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: #fff; }
+  .filtres button[aria-pressed="true"] span { color: #c9d3d9; }
+  .tri-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .tri-dom { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon); box-shadow: var(--ombre); overflow: hidden; }
+  .tri-dom > header { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px 12px; border-bottom: 1px solid var(--ligne); }
+  .tri-dom > header i { width: 6px; align-self: stretch; border-radius: 3px; background: var(--c); flex: none; }
+  .tri-dom h3 { margin: 0; font: 600 18px/1.25 var(--serif); color: var(--encre); }
+  .tri-dom header p { margin: 2px 0 0; font-size: 13px; color: var(--discret); }
+  .tri-cpt { margin-left: auto; font: 400 11px/1.5 var(--mono); color: var(--discret); text-align: right; white-space: nowrap; }
+  .tri-cpt b { font: 600 24px/1 var(--serif); color: var(--encre); }
+  .echelle { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 14px; padding: 10px 14px; background: var(--carte); border: 1px solid var(--ligne); border-radius: 10px; font-size: 12.5px; color: var(--texte-2); }
+  .echelle::before { content: "Repères"; font: 500 11px/1.6 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--discret); }
+  .echelle b { font: 600 12px var(--mono); color: var(--encre); margin-right: 3px; }
+  .tri-branche { padding: 6px 0 4px; }
+  .tri-branche h4 { margin: 8px 18px 4px; font: 500 11px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--discret); }
+  .tri-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 10px 5px 18px; }
+  .tri-ligne:hover { background: #f7f9f5; }
+  .tri-nom { font-size: 14px; min-width: 0; }
+  .tri-ligne.et-ecarte .tri-nom { color: var(--discret); text-decoration: line-through; }
+  .tri-ctl { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+  .orig { font: 500 10px/1 var(--mono); padding: 3px 5px; border-radius: 4px; margin-left: 7px; vertical-align: 1px; white-space: nowrap; }
+  .o-a { background: #e5edf8; color: var(--bleu); } .o-d { background: #eef5e1; color: var(--vert-texte); } .o-p { background: #f1efe9; color: #6b5d3f; } .o-u { background: #f3eefc; color: #5838c9; }
+  .suppr { border: 0; background: none; color: var(--discret); cursor: pointer; font-size: 15px; padding: 0 4px; }
+  .ajout { padding: 4px 18px 10px; }
+  .ajout input { width: 100%; border: 1px dashed var(--ligne-forte); border-radius: 8px; padding: 6px 10px; font-size: 13px; background: none; }
+  .ajout input:focus { border-style: solid; outline: 0; border-color: var(--encre); background: #fff; }
+
+  /* ---------------------------------------------------------- état des lieux */
+  .vue-equipe { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .colonne-pers { position: sticky; top: 74px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .colonne-pers h3 { margin: 0; font: 600 18px var(--serif); color: var(--encre); }
+  #personnes { display: flex; flex-direction: column; gap: 2px; max-height: 46vh; overflow: auto; }
+  .pers { display: flex; gap: 10px; align-items: center; border: 0; background: none; text-align: left; padding: 7px 8px; border-radius: 10px; cursor: pointer; }
+  .pers:hover { background: #f4f6f2; }
+  .pers.on { background: #eef3e6; }
+  .pers b { display: block; font-weight: 600; font-size: 13.5px; color: var(--encre); }
+  .pers small { display: block; font-size: 12px; color: var(--discret); }
+  #form-pers { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--ligne); }
+  #form-pers input { border: 1px solid var(--ligne-forte); border-radius: 8px; padding: 7px 10px; font-size: 13.5px; }
+  .imp-exp { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--ligne); }
+  .editeur { padding: 20px 22px; }
+  .ed-vide h3 { font: 600 22px var(--serif); color: var(--encre); margin: 0 0 10px; }
+  .ed-vide ol { padding-left: 20px; color: var(--texte-2); display: grid; gap: 8px; }
+  .ed-tete { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .ed-id { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
+  .ed-nom { font: 600 22px var(--serif); color: var(--encre); border: 0; padding: 2px 4px; border-radius: 6px; background: none; }
+  .ed-poste { font-size: 13.5px; color: var(--texte-2); border: 0; padding: 2px 4px; border-radius: 6px; background: none; }
+  .ed-nom:hover, .ed-poste:hover, .ed-nom:focus, .ed-poste:focus { background: #f4f6f2; outline: 0; }
+  .ed-act { display: flex; gap: 6px; }
+  .ed-aide { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 16px 0 10px; padding: 12px 14px; background: #f7f9f5; border-radius: 10px; font-size: 12.5px; color: var(--texte-2); }
+  .ed-aide span { display: inline-flex; gap: 7px; align-items: center; }
+  .coeur-ic { color: #c2185b; }
+  .ed-outils { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 14px; }
+  .prog-ed { width: 160px; height: 6px; border-radius: 3px; background: #eef1ec; overflow: hidden; }
+  .prog-ed i { display: block; height: 100%; background: var(--vert); border-radius: 3px; }
+  .case { display: inline-flex; gap: 7px; align-items: center; font-size: 13px; color: var(--texte-2); cursor: pointer; }
+  .ed-dom { border-top: 1px solid var(--ligne); }
+  .ed-dom summary { display: flex; align-items: center; gap: 10px; padding: 12px 0; cursor: pointer; font: 600 16px var(--serif); color: var(--encre); list-style: none; }
+  .ed-dom summary::-webkit-details-marker { display: none; }
+  .ed-dom summary i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+  .ed-dom summary span { margin-left: auto; font: 400 11px var(--mono); color: var(--discret); }
+  .ed-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 5px 0 5px 20px; }
+  .ed-ligne:hover { background: #f9faf7; }
+  .ed-c { font-size: 14px; }
+  .ed-c small { display: block; font-size: 11.5px; color: var(--discret); }
+  .niv-seg button { padding: 4px 9px; font-size: 12px; }
+  .niv-seg button[data-niv="1"][aria-pressed="true"] { background: var(--n1); color: #33500a; }
+  .niv-seg button[data-niv="2"][aria-pressed="true"] { background: var(--n2); color: #1b3000; }
+  .niv-seg button[data-niv="3"][aria-pressed="true"] { background: var(--n3); color: #fff; }
+  .envie { border: 1px solid var(--ligne); background: var(--carte); border-radius: 8px; width: 32px; height: 30px; cursor: pointer; color: var(--ligne-forte); font-size: 15px; }
+  .envie[aria-pressed="true"] { color: #c2185b; border-color: #f3c3d6; background: #fdf0f5; }
+
+  /* ---------------------------------------------------------- synthèse */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 14px 16px; box-shadow: var(--ombre); }
+  .kpi span { display: block; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--discret); }
+  .kpi b { display: block; font: 600 34px/1.15 var(--serif); color: var(--encre); margin-top: 6px; }
+  .kpi small { font-size: 12.5px; color: var(--texte-2); }
+  .kpi b .sur { font: 400 16px var(--sans); color: var(--discret); margin-left: 2px; }
+  .kpi.k-ok b { color: var(--ok); } .kpi.k-fragile b { color: var(--fragile); } .kpi.k-manque b { color: var(--manque); }
+  .bloc { padding: 18px 20px; margin-bottom: 18px; }
+  .bloc h3 { margin: 0 0 4px; font: 600 19px var(--serif); color: var(--encre); }
+  .bloc > p { margin: 0 0 14px; }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  table { border-collapse: collapse; width: 100%; }
+  .t-dom th { text-align: left; font: 500 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--discret); padding: 6px 10px; border-bottom: 1px solid var(--ligne); }
+  .t-dom td { padding: 9px 10px; border-bottom: 1px solid #eef1ec; font-size: 14px; }
+  .t-dom td small { font-size: 11.5px; color: var(--discret); }
+  .t-dom .n { text-align: right; font-variant-numeric: tabular-nums; width: 90px; }
+  .dom-pt { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 9px; }
+  .barre-note { display: flex; align-items: center; gap: 10px; }
+  .bn-piste { width: 160px; height: 10px; border-radius: 3px; background: #eef1ec; overflow: hidden; flex: none; }
+  .bn-piste span { display: block; height: 100%; background: var(--c); border-radius: 0 3px 3px 0; }
+  .barre-note b { font: 600 13px var(--mono); color: var(--encre); min-width: 24px; }
+  .barre-cov { height: 6px; border-radius: 3px; background: #eef1ec; overflow: hidden; width: 160px; margin-bottom: 3px; }
+  .barre-cov span { display: block; height: 100%; background: var(--vert); border-radius: 3px; }
+  .vig { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .vig li { display: flex; gap: 10px; align-items: flex-start; }
+  .vig i { width: 8px; height: 8px; border-radius: 2px; background: var(--c); margin-top: 7px; flex: none; }
+  .vig b { font-weight: 500; font-size: 14px; display: block; }
+  .vig small { color: var(--discret); font-size: 12.5px; }
+  .matrice-defil { overflow-x: auto; }
+  .matrice { font-size: 13px; width: auto; }
+  .matrice th.mc, .matrice td.mc { text-align: left; min-width: 280px; padding: 5px 10px 5px 0; }
+  .matrice th.mp { height: 120px; width: 34px; vertical-align: bottom; padding: 0 0 6px; }
+  .matrice th.mp span { display: block; writing-mode: vertical-rl; transform: rotate(180deg); font: 500 11.5px var(--sans); color: var(--texte-2); white-space: nowrap; margin: 0 auto; }
+  .matrice th.md { text-align: left; font: 500 11px var(--mono); text-transform: uppercase; color: var(--discret); vertical-align: bottom; padding: 0 0 6px 12px; }
+  .matrice td.cell { width: 34px; height: 26px; text-align: center; font: 500 11px var(--mono); border: 2px solid var(--carte); border-radius: 6px; position: relative; }
+  .cell.v0 { background: #f4f6f2; } .cell.v1 { background: var(--n1); color: #33500a; } .cell.v2 { background: var(--n2); color: #1b3000; } .cell.v3 { background: var(--n3); color: #fff; }
+  .cell i { position: absolute; right: 2px; top: 0; font-size: 8px; color: #c2185b; font-style: normal; }
+  .matrice td.md { padding-left: 12px; }
+  .matrice tr.m-dom td { padding: 14px 0 4px; font: 600 15px var(--serif); color: var(--encre); }
+  .matrice tr.m-dom i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--c); margin-right: 8px; }
+  .m-note { display: inline-block; min-width: 24px; font: 600 11px var(--mono); color: var(--encre); }
+  .diag { font: 500 11px/1 var(--mono); padding: 4px 7px; border-radius: 6px; white-space: nowrap; }
+  .d-solide { background: var(--ok-fond); color: var(--ok); } .d-fragile { background: var(--fragile-fond); color: var(--fragile); } .d-manque { background: var(--manque-fond); color: var(--manque); } .d-relais { background: #fff6e0; color: #7a5a00; } .d-absent { color: var(--discret); }
+  .legende-m { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .legende-m .cell { display: inline-grid; place-items: center; width: 22px; height: 20px; border-radius: 5px; font: 500 11px var(--mono); }
+
+  /* ---------------------------------------------------------- carte de la structure */
+  .vue-carte { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .carte-fut { position: sticky; top: 74px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 6px; }
+  #carte-svg { display: block; width: 100%; max-width: 380px; height: auto; filter: drop-shadow(0 18px 28px rgba(13, 27, 39, .26)); }
+  .carte-act { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .lead-carte { font-size: 15.5px; color: var(--texte); margin: 6px 0 10px; }
+  .lead-carte b { color: var(--encre); }
+  .t-carte th { text-align: left; font: 500 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--discret); padding: 6px 10px; border-bottom: 1px solid var(--ligne); }
+  .t-carte td { padding: 10px; border-bottom: 1px solid #eef1ec; font-size: 13.5px; vertical-align: middle; }
+  .t-carte .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .t-carte .bn-piste { width: 120px; }
+  .code { font: 600 11.5px var(--mono); letter-spacing: .04em; color: var(--encre); margin-right: 3px; }
+  .t-n { font: 600 11px var(--mono); background: #eef1ec; border-radius: 4px; padding: 1px 5px; margin-left: 2px; color: var(--encre); white-space: nowrap; }
+  .t-p { color: #6e4a00; }
+
+  .annonce { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); opacity: 0; background: var(--encre); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13.5px; transition: .2s; pointer-events: none; z-index: 50; }
+  .annonce.vu { opacity: 1; transform: translate(-50%, 0); }
+  footer { padding: 26px 0 40px; border-top: 1px solid var(--ligne); font-size: 12.5px; color: var(--discret); }
+
+  @media (max-width: 1080px) {
+    .vue-arbre, .vue-equipe, .vue-carte { grid-template-columns: minmax(0, 1fr); }
+    .colonne-pers, .carte-fut { position: static; max-height: none; }
+    .t-carte-defil { overflow-x: auto; }
+    .fiche { position: fixed; left: 12px; right: 12px; bottom: 12px; top: auto; width: auto; max-height: 60vh; }
+    #domaines-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tri-liste, .deux { grid-template-columns: minmax(0, 1fr); }
+    .intro { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  }
+  @media (max-width: 640px) {
+    .compteurs { display: none; }
+    .onglets { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .onglets button { padding: 14px 8px 12px; font-size: 14px; white-space: nowrap; }
+    .recherche input { width: 120px; }
+    .ed-ligne { grid-template-columns: minmax(0, 1fr) auto; padding-left: 4px; }
+    .ed-ligne .niv-seg { grid-column: 1 / -1; grid-row: 2; }
+    .tri-ligne { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="bande" aria-hidden="true"><span></span><span></span><span></span></div>
+<header class="haut">
+  <div class="conteneur">
+    <a href="../" class="retour" title="Retour aux outils du CEN Corse">← Outils du CEN Corse</a>
+    <img src="../assets/logo.png" alt="CEN Corse">
+  </div>
+</header>
+
+<div class="conteneur intro">
+  <div>
+    <p class="surtitre">Ressources internes · état des lieux</p>
+    <h1>L'arbre des compétences</h1>
+    <p class="lead">Tout ce qu'un conservatoire d'espaces naturels doit savoir faire, du terrain naturaliste à l'animation de réseaux. On note de 0 à 10 ce que la structure maîtrise, on voit ce qui repose sur une seule personne et ce qu'il faudrait acquérir, et tout se résume sur une carte de la structure.</p>
+  </div>
+  <ol class="methode">
+    <li><span><b>Noter</b> chaque compétence de 0 à 10 selon la maîtrise de la structure, marquer les priorités, écarter ce qui n'est pas pour nous.</span></li>
+    <li><span><b>Lire la carte de la structure</b> : l'octogone des huit domaines.</span></li>
+    <li><span><b>Se positionner</b>, chacun·e : notions, autonome ou référent·e, et ses envies d'apprendre.</span></li>
+    <li><span><b>Lire la synthèse</b> : savoirs solides, savoirs fragiles, manques.</span></li>
+  </ol>
+</div>
+
+<nav class="barre" aria-label="Vues">
+  <div class="conteneur">
+    <div class="onglets" role="tablist">
+      <button role="tab" data-vue="arbre" aria-selected="true">Arbre</button>
+      <button role="tab" data-vue="trier">Trier et noter</button>
+      <button role="tab" data-vue="carte">Carte de la structure</button>
+      <button role="tab" data-vue="equipe">État des lieux</button>
+      <button role="tab" data-vue="synthese">Synthèse</button>
+    </div>
+    <div class="compteurs" id="compteurs"></div>
+  </div>
+</nav>
+
+<main class="conteneur">
+  <!-- ARBRE -->
+  <section class="panneau-vue" id="vue-arbre">
+    <p class="aide-arbre">Survolez une compétence pour suivre sa branche, cliquez pour la fiche. Cliquez sur un domaine pour zoomer ; glissez pour vous déplacer, <kbd>Ctrl</kbd> + molette pour zoomer.</p>
+    <div class="vue-arbre">
+      <div class="carte arbre-cadre">
+        <div class="arbre-outils">
+          <div class="seg" role="group" aria-label="Afficher">
+            <button data-mode="maitrise" aria-pressed="true">Maîtrise</button>
+            <button data-mode="equipe" aria-pressed="false">Couverture par l'équipe</button>
+          </div>
+          <label class="recherche"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="chercher" type="search" placeholder="Chercher une compétence" aria-label="Chercher une compétence"></label>
+          <div class="zoom"><button id="zoom-moins" aria-label="Dézoomer">−</button><button id="zoom-plus" aria-label="Zoomer">+</button><button id="zoom-reset" aria-label="Vue entière" title="Vue entière">⤢</button></div>
+        </div>
+        <svg id="arbre" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arbre radial des compétences du CEN Corse, par domaine et par branche"></svg>
+        <div class="bulle" id="bulle" hidden></div>
+        <div class="legende" id="legende"></div>
+        <aside class="carte fiche" id="fiche" aria-live="polite" hidden></aside>
+      </div>
+      <div id="domaines-liste"></div>
+    </div>
+  </section>
+
+  <!-- TRIER -->
+  <section class="panneau-vue" id="vue-trier" hidden>
+    <div class="tri-tete">
+      <p>Notez de <b>0 à 10</b> ce que la structure maîtrise aujourd'hui : cliquez sur la barre, recliquez pour effacer. <b>★</b> marque une priorité, à acquérir ou à renforcer ; <b>✕</b> écarte ce qui n'est pas pour nous. Les étiquettes indiquent l'origine : citée dans l'app CEN, dans ta liste de départ, ou proposée. Une ligne ajoutée à une branche rejoint l'arbre.</p>
+      <div class="actions-globales"><button class="btn plein" data-copier-tri>Copier le tri</button></div>
+    </div>
+    <div class="echelle" id="tri-echelle"></div>
+    <div class="filtres" id="tri-filtres"></div>
+    <div class="tri-liste" id="tri-liste"></div>
+  </section>
+
+  <!-- CARTE DE LA STRUCTURE -->
+  <section class="panneau-vue" id="vue-carte" hidden>
+    <div class="vue-carte">
+      <div class="carte-fut">
+        <svg id="carte-svg" viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Carte de la structure"></svg>
+        <div class="carte-act"><button class="btn" id="carte-png">Télécharger l'image</button><button class="btn plein" data-copier-tri>Copier le tri</button></div>
+      </div>
+      <div>
+        <div class="carte bloc">
+          <h3>La carte de la structure</h3>
+          <p class="lead-carte" id="carte-resume"></p>
+          <p class="discret" style="margin:0">Comme une carte de joueur : chaque sommet de l'octogone est un domaine de l'arbre, dans le même ordre, en partant du haut. Sa note sur 100 est la moyenne des compétences notées du domaine : une compétence notée 7/10 compte pour 70. La note globale est la moyenne des huit domaines. Les compétences écartées et celles qui ne sont pas encore notées ne comptent pas. Carte or à partir de 75, argent de 65 à 74, bronze en dessous.</p>
+        </div>
+        <div class="carte bloc"><h3>Domaine par domaine</h3><div class="t-carte-defil" id="carte-detail"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉTAT DES LIEUX -->
+  <section class="panneau-vue" id="vue-equipe" hidden>
+    <div class="vue-equipe">
+      <aside class="carte colonne-pers">
+        <h3>L'équipe</h3>
+        <div id="personnes"></div>
+        <form id="form-pers">
+          <input id="np-nom" placeholder="Prénom Nom" aria-label="Prénom et nom" required>
+          <input id="np-poste" placeholder="Poste (facultatif)" aria-label="Poste">
+          <button class="btn" type="submit">+ Ajouter une personne</button>
+        </form>
+        <div class="imp-exp">
+          <label class="btn">Importer des fiches<input type="file" id="importer" accept=".json,application/json" multiple></label>
+          <button class="btn" id="exporter">Tout exporter</button>
+        </div>
+        <p class="discret" style="margin:0">Les fiches restent dans ce navigateur. Pour consolider, chacun·e exporte sa fiche et une personne les importe toutes.</p>
+      </aside>
+      <div class="carte editeur" id="editeur"></div>
+    </div>
+  </section>
+
+  <!-- SYNTHÈSE -->
+  <section class="panneau-vue" id="vue-synthese" hidden>
+    <div class="kpis" id="syn-kpi"></div>
+    <div class="carte bloc"><h3>Par domaine</h3><p class="discret">Maîtrise moyenne des compétences notées (sur 100), et part des compétences retenues qu'au moins une personne maîtrise en autonomie.</p><div id="syn-dom"></div></div>
+    <div class="deux">
+      <div class="carte bloc"><h3>Savoirs fragiles</h3><p class="discret">Une seule personne autonome : à documenter, à transmettre.</p><div id="syn-fragiles"></div></div>
+      <div class="carte bloc"><h3>Manques</h3><p class="discret">Compétences retenues que personne ne maîtrise en autonomie, avec les relais possibles en interne.</p><div id="syn-manques"></div></div>
+    </div>
+    <div class="carte bloc"><h3>Qui sait faire quoi</h3><p class="discret">Compétences retenues (ou toutes, tant que rien n'est noté) croisées avec les fiches de l'équipe. La première colonne rappelle la note de la structure.</p><div id="syn-matrice"></div></div>
+  </section>
+</main>
+
+<footer><div class="conteneur">Conservatoire d'espaces naturels de Corse · arbre des compétences, version de travail. Les niveaux individuels restent dans le navigateur de chacun.</div></footer>
+<div class="annonce" id="annonce" role="status"></div>
+<script src="arbre-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

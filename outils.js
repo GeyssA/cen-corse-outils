@@ -43,8 +43,15 @@ window.CEN_OUTILS = {
       teinte: "bleu"
     },
     {
-      id: "identite",
+      id: "equipe",
       num: "04",
+      titre: "Équipe & savoir-faire",
+      intro: "Ce que l'équipe sait faire, et de quoi apprendre.",
+      teinte: "vert"
+    },
+    {
+      id: "identite",
+      num: "05",
       titre: "Identité & communication",
       intro: "Logo, couleurs, typographies et modèles de documents.",
       teinte: "orange"
@@ -118,6 +125,34 @@ window.CEN_OUTILS = {
       lien: "https://geyssa.github.io/ProView/",
       depot: "GeyssA/ProView",
       motsCles: "proview plan de charge eurecia temps jours projets avancement suivi"
+    },
+    {
+      id: "competences",
+      section: "equipe",
+      nom: "Arbre des compétences",
+      accroche: "Les compétences d'un conservatoire, et l'état des lieux de l'équipe.",
+      description: "Huit domaines, du naturalisme à l'animation de réseaux. On trie ce qui est acquis ou à acquérir, chacun·e se positionne, et la synthèse montre les savoirs solides, fragiles et manquants.",
+      icone: "doc",
+      logo: "assets/logo-competences.svg",
+      statut: "beta",
+      lien: "competences/",
+      depot: "GeyssA/cen-corse-outils",
+      chemin: "competences",
+      motsCles: "competences compétences arbre savoir-faire equipe état des lieux formation naturaliste sig taxons réseaux"
+    },
+    {
+      id: "qgis",
+      section: "equipe",
+      nom: "La trousse QGIS",
+      accroche: "Les extensions QGIS utiles au terrain et à la science, et des pas-à-pas.",
+      description: "Une quarantaine d'extensions et d'outils natifs rangés par usage, avec leur compatibilité QGIS 4. Dix pas-à-pas : Lambert 93 et GPS, bassin versant, parcelles, sortie QField, NDVI, mailles, atlas, télémétrie. Les adresses des flux de l'IGN.",
+      icone: "carte",
+      logo: "assets/logo-qgis.svg",
+      statut: "beta",
+      lien: "qgis/",
+      depot: "GeyssA/cen-corse-outils",
+      chemin: "qgis",
+      motsCles: "qgis sig extensions plugins cadastre lambert 93 wgs84 gps bassin versant qfield lidar télédétection ndvi géoplateforme ign tutoriel"
     },
     {
       id: "charte",

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>La trousse QGIS · CEN Corse</title>
+<link rel="icon" type="image/svg+xml" href="../assets/logo-qgis.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-qgis-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --vert: #78b01c; --vert-texte: #4c7a0e; --bleu: #0a4593; --orange: #d9781a;
+    --encre: #0d1b27; --texte: #22323f; --texte-2: #4a5b68; --discret: #6b7a85;
+    --papier: #f3f5f0; --carte: #ffffff; --ligne: #dde3dc; --ligne-forte: #c3ccc4; --doux: #f4f6f2;
+    --rayon: 14px;
+    --ombre: 0 1px 2px rgba(13, 27, 39, .05), 0 1px 1px rgba(13, 27, 39, .03);
+    --serif: "Source Serif 4", Georgia, serif;
+    --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    /* catégories : palette catégorielle validée, ordre fixe */
+    --d1: #257de0; --d2: #f47230; --d3: #00b894; --d4: #f2a600;
+    --d5: #ee7fac; --d6: #008a17; --d7: #6a4ce2; --d8: #ec4647;
+    --ok: #1c7a1a; --ok-fond: #e8f5e6; --alerte: #985600; --alerte-fond: #fcf1dc;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--papier); color: var(--texte); font: 400 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2.5px solid var(--bleu); outline-offset: 2px; border-radius: 6px; }
+  [hidden] { display: none !important; }
+  code { font: 400 12.5px var(--mono); background: #eef1ec; border-radius: 5px; padding: 1px 5px; color: var(--encre); overflow-wrap: anywhere; }
+  .menu { font-weight: 600; color: var(--encre); background: linear-gradient(transparent 62%, #e3efd0 62%); }
+  .bande { display: grid; grid-template-columns: 5fr 3fr 1fr; height: 5px; }
+  .bande span:nth-child(1) { background: var(--vert); } .bande span:nth-child(2) { background: var(--bleu); } .bande span:nth-child(3) { background: var(--orange); }
+  .conteneur { width: min(1320px, 100% - 40px); margin-inline: auto; }
+
+  header.haut { padding: 22px 0 0; }
+  .haut .conteneur { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .retour { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--discret); text-decoration: none; padding: 8px 12px; border: 1px solid var(--ligne-forte); border-radius: 999px; }
+  .retour:hover { color: var(--encre); border-color: var(--encre); }
+  .haut img { height: 44px; display: block; }
+
+  .intro { padding: 38px 0 26px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+  .surtitre { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--vert-texte); margin: 0 0 14px; }
+  h1 { font: 600 clamp(32px, 4.6vw, 50px)/1.05 var(--serif); letter-spacing: -.015em; color: var(--encre); margin: 0; }
+  .lead { margin: 14px 0 0; color: var(--texte-2); font-size: 16.5px; max-width: 62ch; }
+  .chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ligne-forte); }
+  .chiffres div { padding: 12px 0 0; }
+  .chiffres b { display: block; font: 600 30px/1.1 var(--serif); color: var(--encre); }
+  .chiffres span { font-size: 13px; color: var(--texte-2); }
+  .verif { grid-column: 1 / -1; margin: 12px 0 0; font: 400 12px/1.5 var(--mono); color: var(--discret); }
+
+  .barre { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--papier) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--ligne); }
+  .barre .conteneur { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; min-height: 56px; }
+  .onglets { display: flex; gap: 2px; }
+  .onglets button { border: 0; background: none; padding: 16px 12px 14px; cursor: pointer; font-weight: 500; color: var(--texte-2); border-bottom: 2px solid transparent; }
+  .onglets button[aria-selected="true"] { color: var(--encre); border-bottom-color: var(--encre); }
+  .onglets button:hover { color: var(--encre); }
+  .recherche { margin-left: auto; display: flex; align-items: center; gap: 6px; background: var(--carte); border: 1px solid var(--ligne-forte); border-radius: 10px; padding: 6px 10px; }
+  .recherche input { border: 0; outline: 0; width: 240px; background: none; font-size: 13.5px; }
+
+  main { padding: 24px 0 70px; }
+  .discret { color: var(--discret); font-size: 13px; }
+  .carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon); box-shadow: var(--ombre); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 9px; border: 1px solid var(--ligne-forte); background: var(--carte); cursor: pointer; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+  .btn:hover { border-color: var(--encre); }
+
+  /* ------------------------------------------------ extensions */
+  .kit { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 18px; margin-bottom: 16px; }
+  .kit h2 { margin: 0; font: 600 16px var(--serif); color: var(--encre); white-space: nowrap; }
+  .kit ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+  .kit li button { border: 1px solid var(--ligne); background: var(--doux); border-radius: 999px; padding: 4px 10px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .kit li button:hover { border-color: var(--encre); }
+  .kit li i, .pastille { width: 8px; height: 8px; border-radius: 2px; background: var(--c); display: inline-block; flex: none; }
+  .filtres { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 24px; }
+  .filtres button { border: 1px solid var(--ligne-forte); background: var(--carte); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13px; color: var(--texte-2); display: inline-flex; align-items: center; gap: 7px; }
+  .filtres button span { font: 500 11px var(--mono); color: var(--discret); }
+  .filtres button[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: #fff; }
+  .filtres button[aria-pressed="true"] span { color: #c9d3d9; }
+  .filtres .sep { width: 1px; height: 22px; background: var(--ligne-forte); margin: 0 6px; }
+  .cat { margin-bottom: 34px; }
+  .cat > header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; padding-left: 14px; border-left: 4px solid var(--c); }
+  .cat h2 { margin: 0; font: 600 22px/1.2 var(--serif); color: var(--encre); }
+  .cat header p { margin: 0; color: var(--discret); font-size: 13.5px; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .outil { display: flex; flex-direction: column; gap: 9px; padding: 16px 18px 14px; transition: box-shadow .3s, border-color .3s; }
+  .outil.eclaire { border-color: var(--encre); box-shadow: 0 0 0 3px #e3efd0; }
+  .outil-tete { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .badge { font: 500 10.5px/1 var(--mono); letter-spacing: .03em; padding: 4px 6px; border-radius: 5px; white-space: nowrap; }
+  .t-ext { background: #e5edf8; color: var(--bleu); } .t-natif { background: #eef5e1; color: var(--vert-texte); } .t-flux { background: #f1efe9; color: #6b5d3f; }
+  .essentiel { font: 600 11px var(--sans); color: var(--encre); display: inline-flex; align-items: center; gap: 4px; }
+  .essentiel::before { content: "★"; color: var(--orange); font-size: 12px; }
+  .outil h3 { margin: 0; font: 600 18px/1.25 var(--serif); color: var(--encre); }
+  .outil p { margin: 0; font-size: 14px; }
+  .au-cen { background: var(--doux); border-radius: 10px; padding: 9px 11px; font-size: 13.5px; color: var(--texte); }
+  .au-cen b { display: block; font: 500 10.5px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--vert-texte); margin-bottom: 2px; }
+  .ou { font-size: 12.5px; color: var(--texte-2); }
+  .ou::before { content: "Où : "; color: var(--discret); }
+  .astuce { font-size: 12.5px !important; color: var(--texte-2); border-left: 2px solid var(--ligne-forte); padding-left: 9px; }
+  .compte { align-self: flex-start; font-size: 12px; color: #5838c9; background: #f3eefc; border-radius: 6px; padding: 3px 8px; }
+  .recettes-liees { font-size: 12.5px; color: var(--discret); }
+  .recettes-liees a { color: var(--texte); text-decoration-color: var(--ligne-forte); text-underline-offset: 3px; }
+  .recettes-liees a:hover { text-decoration-color: var(--encre); }
+  .outil-pied { margin-top: auto; padding-top: 10px; border-top: 1px solid #eef1ec; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 400 11.5px var(--mono); color: var(--discret); }
+  .q4 { display: inline-flex; align-items: center; gap: 4px; }
+  .q4.oui { color: var(--ok); } .q4.non { color: var(--alerte); }
+  .outil-pied a { margin-left: auto; color: var(--texte); text-decoration: none; font-family: var(--sans); font-size: 12.5px; font-weight: 500; }
+  .outil-pied a:hover { text-decoration: underline; }
+  .vide { padding: 40px; text-align: center; color: var(--discret); }
+
+  /* ------------------------------------------------ pas à pas */
+  .vue-recettes { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .sommaire { position: sticky; top: 76px; padding: 10px; }
+  .sommaire ol { list-style: none; margin: 0; padding: 0; }
+  .sommaire a { display: grid; grid-template-columns: 26px 1fr; gap: 4px 8px; padding: 9px 10px; border-radius: 10px; text-decoration: none; }
+  .sommaire .num { font: 500 11px/20px var(--mono); color: var(--discret); grid-row: span 2; }
+  .sommaire a:hover { background: var(--doux); }
+  .sommaire a[aria-current="true"] { background: #eef3e6; }
+  .sommaire b { font-weight: 600; font-size: 13.5px; color: var(--encre); line-height: 1.35; }
+  .sommaire small { font-size: 11.5px; color: var(--discret); }
+  .recette { padding: 28px 32px 30px; }
+  .recette .fil { margin: 0 0 8px; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--discret); }
+  .recette h2 { margin: 0; font: 600 30px/1.15 var(--serif); color: var(--encre); letter-spacing: -.01em; }
+  .recette .resume { margin: 10px 0 16px; font-size: 16px; color: var(--texte-2); max-width: 70ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 22px; }
+  .meta .badge { background: #eef1ec; color: var(--texte); font-size: 11.5px; padding: 5px 8px; }
+  .chip-outil { border: 1px solid var(--ligne); background: var(--carte); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .chip-outil:hover { border-color: var(--encre); }
+  .etapes { list-style: none; margin: 0; padding: 0; counter-reset: e; }
+  .etapes li { counter-increment: e; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-top: 1px solid #eef1ec; font-size: 15px; }
+  .etapes li::before { content: counter(e); font: 600 22px/1 var(--serif); color: var(--vert-texte); text-align: right; padding-top: 2px; }
+  .etapes b { color: var(--encre); font-weight: 600; }
+  .encadres { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; margin-top: 20px; }
+  .encadre { border-radius: 12px; padding: 14px 16px; font-size: 14px; }
+  .encadre h3 { margin: 0 0 8px; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 7px; }
+  .encadre ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  .pieges { background: var(--alerte-fond); } .pieges h3 { color: var(--alerte); }
+  .verifier { background: var(--ok-fond); } .verifier h3 { color: var(--ok); }
+  .verifier p { margin: 0; }
+  .suite { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
+  .suite a { font-size: 13.5px; color: var(--texte-2); text-decoration: none; }
+  .suite a:hover { color: var(--encre); text-decoration: underline; }
+
+  /* ------------------------------------------------ flux & réglages */
+  .bloc { padding: 22px 24px; margin-bottom: 18px; }
+  .bloc h2 { margin: 0 0 4px; font: 600 22px var(--serif); color: var(--encre); }
+  .bloc > p { margin: 0 0 16px; color: var(--texte-2); font-size: 14px; }
+  .reglages { margin: 0; padding: 0; list-style: none; counter-reset: g; display: grid; gap: 10px; }
+  .reglages li { counter-increment: g; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; font-size: 14.5px; }
+  .reglages li::before { content: counter(g, decimal-leading-zero); font: 500 12px/22px var(--mono); color: var(--discret); border-top: 1px solid var(--ligne-forte); }
+  .reglages b { color: var(--encre); }
+  .flux { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .flux article { border: 1px solid var(--ligne); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .flux h3 { margin: 0; font: 600 16px var(--serif); color: var(--encre); }
+  .flux .type { font: 500 10.5px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .06em; }
+  .url { display: flex; gap: 6px; align-items: stretch; }
+  .url code { flex: 1; display: block; padding: 7px 9px; font-size: 12px; line-height: 1.45; }
+  .flux p { margin: 0; font-size: 13px; color: var(--texte-2); }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font: 500 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--discret); padding: 6px 10px; border-bottom: 1px solid var(--ligne); }
+  td { padding: 8px 10px; border-bottom: 1px solid #eef1ec; font-size: 14px; vertical-align: top; }
+  td.nom { white-space: nowrap; }
+  td .copier { margin-left: 6px; }
+  .copier { border: 1px solid var(--ligne); background: var(--carte); border-radius: 7px; cursor: pointer; font-size: 11.5px; padding: 3px 8px; color: var(--texte-2); white-space: nowrap; }
+  .copier:hover { border-color: var(--encre); color: var(--encre); }
+  .corse { margin-top: 14px; padding: 12px 14px; background: var(--doux); border-radius: 10px; font-size: 13.5px; }
+
+  .annonce { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); opacity: 0; background: var(--encre); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13.5px; transition: .2s; pointer-events: none; z-index: 50; }
+  .annonce.vu { opacity: 1; transform: translate(-50%, 0); }
+  footer { padding: 26px 0 40px; border-top: 1px solid var(--ligne); font-size: 12.5px; color: var(--discret); }
+  footer p { margin: 0 0 4px; }
+
+  @media (max-width: 1000px) {
+    .intro { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .vue-recettes { grid-template-columns: minmax(0, 1fr); }
+    .sommaire { position: static; }
+    .encadres, .flux { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .recherche { margin-left: 0; width: 100%; margin-bottom: 8px; }
+    .recherche input { width: 100%; }
+    .onglets button { padding: 14px 8px 12px; font-size: 14px; }
+    .recette { padding: 20px 18px; }
+    .grille { grid-template-columns: minmax(0, 1fr); }
+    td.nom { white-space: normal; }
+    .tab-defil { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="bande" aria-hidden="true"><span></span><span></span><span></span></div>
+<header class="haut">
+  <div class="conteneur">
+    <a href="../" class="retour" title="Retour aux outils du CEN Corse">← Outils du CEN Corse</a>
+    <img src="../assets/logo.png" alt="CEN Corse">
+  </div>
+</header>
+
+<div class="conteneur intro">
+  <div>
+    <p class="surtitre">Ressources internes · géomatique</p>
+    <h1>La trousse QGIS</h1>
+    <p class="lead">Les extensions et les outils de QGIS qui servent vraiment au terrain et à la science, rangés par usage, avec des pas-à-pas pour les gestes de tous les jours : convertir une coordonnée, délimiter un bassin versant, retrouver une parcelle.</p>
+  </div>
+  <div class="chiffres" id="chiffres"></div>
+</div>
+
+<nav class="barre" aria-label="Vues">
+  <div class="conteneur">
+    <div class="onglets" role="tablist">
+      <button role="tab" data-vue="extensions" aria-selected="true">Extensions</button>
+      <button role="tab" data-vue="pas-a-pas">Pas à pas</button>
+      <button role="tab" data-vue="flux">Flux &amp; réglages</button>
+    </div>
+    <label class="recherche"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="chercher" type="search" placeholder="Chercher : cadastre, LiDAR, GPS…" aria-label="Chercher un outil ou un pas-à-pas"></label>
+  </div>
+</nav>
+
+<main class="conteneur">
+  <section id="vue-extensions">
+    <div class="carte kit"><h2>Le kit de départ</h2><ul id="kit"></ul><button class="btn" id="copier-kit">Copier la liste</button></div>
+    <div class="filtres" id="filtres"></div>
+    <div id="liste"></div>
+  </section>
+
+  <section id="vue-pas-a-pas" hidden>
+    <div class="vue-recettes">
+      <nav class="carte sommaire" aria-label="Pas-à-pas"><ol id="sommaire"></ol></nav>
+      <article class="carte recette" id="recette" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <section id="vue-flux" hidden>
+    <div class="carte bloc">
+      <h2>Régler QGIS une fois pour toutes</h2>
+      <p>Cinq minutes sur chaque poste, et tous les projets partent du même pied.</p>
+      <ol class="reglages" id="reglages"></ol>
+    </div>
+    <div class="carte bloc">
+      <h2>Les adresses de la Géoplateforme</h2>
+      <p>Les services de l'IGN, gratuits et sans clé. Dans l'Explorateur de QGIS : clic droit sur le type de service › Nouvelle connexion › coller l'adresse.</p>
+      <div class="flux" id="flux"></div>
+    </div>
+    <div class="carte bloc">
+      <h2>Les couches les plus utiles</h2>
+      <p>Leur nom technique dans les connexions ci-dessus : le coller dans le filtre de l'Explorateur pour les trouver vite.</p>
+      <div class="tab-defil"><table id="couches"></table></div>
+    </div>
+    <div class="carte bloc">
+      <h2>Les systèmes de coordonnées à connaître</h2>
+      <p>Ceux que l'on croise en Corse, du GPS de randonnée aux données anciennes.</p>
+      <div class="tab-defil"><table id="scr"></table></div>
+      <p class="corse"><b>Repère pour la Corse</b> : en Lambert 93, X va d'environ 1 150 000 à 1 245 000 et Y de 6 045 000 à 6 235 000. Une coordonnée hors de ces bornes est dans un autre système, ou inversée.</p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="conteneur">
+  <p>Conservatoire d'espaces naturels de Corse · trousse QGIS, version de travail.</p>
+  <p id="pied-verif"></p>
+</div></footer>
+<div class="annonce" id="annonce" role="status"></div>
+
+<script src="catalogue.js"></script>
+<script src="index-extensions.js"></script>
+<script>
+(() => {
+  'use strict';
+  const Q = window.CEN_QGIS;
+  const I = window.CEN_QGIS_INDEX || { plugins: {} };
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const sansAccent = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  const moisAnnee = (d) => d ? `${MOIS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : '';
+  const dateLongue = (d) => d ? `${+d.slice(8, 10)} ${['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : '';
+  const TYPES = { ext: 'Extension', natif: 'Natif', flux: 'Flux' };
+
+  const cats = new Map(Q.categories.map((c) => [c.id, c]));
+  const outils = new Map(Q.outils.map((o) => [o.id, o]));
+  const recettesDe = new Map();
+  for (const r of Q.recettes) for (const id of r.outils) { if (!recettesDe.has(id)) recettesDe.set(id, []); recettesDe.get(id).push(r); }
+  const couleur = (id) => `var(--d${cats.get(id).couleur})`;
+
+  const ui = { vue: 'extensions', cat: null, essentiels: false, natifs: false, q4: false, recherche: '', recette: Q.recettes[0].id };
+
+  function annoncer(t) {
+    const a = $('#annonce'); a.textContent = t; a.classList.add('vu');
+    clearTimeout(annoncer.t); annoncer.t = setTimeout(() => a.classList.remove('vu'), 2200);
+  }
+  async function copier(texte, message) {
+    try { await navigator.clipboard.writeText(texte); annoncer(message || 'Copié'); }
+    catch { annoncer('Copie impossible : sélectionner le texte à la main'); }
+  }
+
+  // ------------------------------------------------ en-tête
+  const nbExt = Q.outils.filter((o) => o.type === 'ext').length;
+  $('#chiffres').innerHTML = `
+    <div><b>${nbExt}</b><span>extensions choisies</span></div>
+    <div><b>${Q.outils.length - nbExt}</b><span>outils natifs et flux</span></div>
+    <div><b>${Q.recettes.length}</b><span>pas-à-pas</span></div>
+    <p class="verif">${I.verifie ? `Versions vérifiées sur le dépôt officiel le ${dateLongue(I.verifie)}` : ''}${I.qgis ? ` · QGIS actuel : ${esc(I.qgis)}` : ''}</p>`;
+  $('#pied-verif').textContent = I.verifie ? `Versions et compatibilité lues sur plugins.qgis.org le ${dateLongue(I.verifie)}. Mise à jour : node qgis/outils/maj-index.js` : '';
+
+  // ------------------------------------------------ extensions
+  const indispensables = Q.outils.filter((o) => o.essentiel);
+  $('#kit').innerHTML = indispensables.map((o) => `<li><button data-aller="${esc(o.id)}" style="--c:${couleur(o.cat)}"><i></i>${esc(o.nom)}</button></li>`).join('');
+  $('#copier-kit').addEventListener('click', () => copier(indispensables.filter((o) => o.type === 'ext').map((o) => o.nom).join('\n'), 'Liste des extensions indispensables copiée'));
+
+  function correspond(o) {
+    if (ui.cat && o.cat !== ui.cat) return false;
+    if (ui.essentiels && !o.essentiel) return false;
+    if (ui.natifs && o.type === 'ext') return false;
+    if (ui.q4 && o.type === 'ext' && !(I.plugins[o.id] || {}).qgis4) return false;
+    if (ui.recherche) {
+      const t = sansAccent([o.nom, o.id, o.quoi, o.cen, o.ou, o.astuce, cats.get(o.cat).nom].join(' '));
+      return sansAccent(ui.recherche).split(/\s+/).every((m) => t.includes(m));
+    }
+    return true;
+  }
+
+  function rendreFiltres() {
+    const compte = (c) => Q.outils.filter((o) => o.cat === c).length;
+    $('#filtres').innerHTML =
+      `<button data-cat="" aria-pressed="${!ui.cat}">Toutes <span>${Q.outils.length}</span></button>` +
+      Q.categories.map((c) => `<button data-cat="${c.id}" aria-pressed="${ui.cat === c.id}" style="--c:var(--d${c.couleur})"><i class="pastille"></i>${esc(c.nom)} <span>${compte(c.id)}</span></button>`).join('') +
+      `<i class="sep" aria-hidden="true"></i>
+       <button data-bascule="essentiels" aria-pressed="${ui.essentiels}">★ Indispensables</button>
+       <button data-bascule="natifs" aria-pressed="${ui.natifs}">Sans installation</button>
+       <button data-bascule="q4" aria-pressed="${ui.q4}">Prêtes pour QGIS 4</button>`;
+  }
+
+  function carte(o) {
+    const m = I.plugins[o.id];
+    const rec = recettesDe.get(o.id) || [];
+    let pied = '';
+    if (o.type === 'ext') {
+      pied = `<div class="outil-pied">
+        ${m ? `<span>v${esc(m.version)} · ${moisAnnee(m.maj)}</span>
+        <span class="q4 ${m.qgis4 ? 'oui' : 'non'}">${m.qgis4 ? '✓ QGIS 4' : '△ QGIS 3 seulement'}</span>` : '<span>Version non vérifiée</span>'}
+        <a href="https://plugins.qgis.org/plugins/${encodeURIComponent(o.id)}/" target="_blank" rel="noopener">Fiche officielle ↗</a></div>`;
+    } else {
+      pied = `<div class="outil-pied"><span>${o.type === 'flux' ? 'Service en ligne, sans installation' : 'Inclus dans QGIS'}</span></div>`;
+    }
+    return `<article class="carte outil" id="o-${esc(o.id)}" style="--c:${couleur(o.cat)}">
+      <div class="outil-tete"><span class="badge t-${o.type}">${TYPES[o.type]}</span>${o.essentiel ? '<span class="essentiel">Indispensable</span>' : ''}</div>
+      <h3>${esc(o.nom)}</h3>
+      <p>${esc(o.quoi)}</p>
+      <div class="au-cen"><b>Au CEN</b>${esc(o.cen)}</div>
+      ${o.ou ? `<p class="ou">${esc(o.ou)}</p>` : ''}
+      ${o.astuce ? `<p class="astuce">${esc(o.astuce)}</p>` : ''}
+      ${o.compte ? `<span class="compte">${esc(o.compte)}</span>` : ''}
+      ${rec.length ? `<p class="recettes-liees">Pas-à-pas : ${rec.map((r) => `<a href="#pas-a-pas/${r.id}">${esc(r.titre)}</a>`).join(' · ')}</p>` : ''}
+      ${pied}
+    </article>`;
+  }
+
+  function rendreListe() {
+    rendreFiltres();
+    const blocs = Q.categories.map((c) => {
+      const os = Q.outils.filter((o) => o.cat === c.id && correspond(o))
+        .sort((a, b) => (b.essentiel ? 1 : 0) - (a.essentiel ? 1 : 0));
+      if (!os.length) return '';
+      return `<section class="cat" style="--c:var(--d${c.couleur})"><header><h2>${esc(c.nom)}</h2><p>${esc(c.resume)}</p></header>
+        <div class="grille">${os.map(carte).join('')}</div></section>`;
+    }).join('');
+    $('#liste').innerHTML = blocs || `<p class="vide">Rien ne correspond. <button class="btn" data-raz>Tout afficher</button></p>`;
+  }
+
+  $('#filtres').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.cat !== undefined) ui.cat = b.dataset.cat || null;
+    if (b.dataset.bascule) ui[b.dataset.bascule] = !ui[b.dataset.bascule];
+    rendreListe();
+  });
+  $('#liste').addEventListener('click', (e) => { if (e.target.closest('[data-raz]')) raz(); });
+
+  function raz() {
+    Object.assign(ui, { cat: null, essentiels: false, natifs: false, q4: false, recherche: '' });
+    $('#chercher').value = '';
+  }
+
+  function allerOutil(id) {
+    raz(); aller('extensions'); rendreListe();
+    const el = document.getElementById('o-' + id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('eclaire'); setTimeout(() => el.classList.remove('eclaire'), 1800);
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-aller]');
+    if (b) { e.preventDefault(); allerOutil(b.dataset.aller); }
+  });
+
+  // ------------------------------------------------ pas à pas
+  function rendreSommaire() {
+    const r = ui.recherche ? sansAccent(ui.recherche) : '';
+    const liste = Q.recettes.filter((x) => !r || sansAccent([x.titre, x.resume, ...x.etapes, ...x.outils.map((id) => outils.get(id)?.nom)].join(' ')).includes(r));
+    $('#sommaire').innerHTML = liste.map((x) => `<li><a href="#pas-a-pas/${x.id}" aria-current="${x.id === ui.recette}"><span class="num">${String(Q.recettes.indexOf(x) + 1).padStart(2, '0')}</span><b>${esc(x.titre)}</b><small>${esc(x.niveau)} · ${esc(x.duree)}</small></a></li>`).join('')
+      || '<li class="discret" style="padding:10px">Aucun pas-à-pas ne correspond.</li>';
+  }
+
+  function rendreRecette() {
+    const i = Q.recettes.findIndex((x) => x.id === ui.recette);
+    const x = Q.recettes[i];
+    const prec = Q.recettes[i - 1], suiv = Q.recettes[i + 1];
+    // les étapes, pièges et vérifications sont rédigés dans catalogue.js (contenu maîtrisé, balises simples)
+    $('#recette').innerHTML = `
+      <p class="fil">Pas-à-pas ${String(i + 1).padStart(2, '0')} / ${Q.recettes.length}</p>
+      <h2>${esc(x.titre)}</h2>
+      <p class="resume">${esc(x.resume)}</p>
+      <div class="meta"><span class="badge">${esc(x.niveau)}</span><span class="badge">${esc(x.duree)}</span>
+        ${x.outils.map((id) => outils.get(id)).filter(Boolean).map((o) => `<button class="chip-outil" data-aller="${esc(o.id)}" style="--c:${couleur(o.cat)}"><i class="pastille"></i>${esc(o.nom)}</button>`).join('')}</div>
+      <ol class="etapes">${x.etapes.map((t) => `<li><span>${t}</span></li>`).join('')}</ol>
+      <div class="encadres">
+        <div class="encadre pieges"><h3>△ Pièges</h3><ul>${x.pieges.map((t) => `<li>${t}</li>`).join('')}</ul></div>
+        <div class="encadre verifier"><h3>✓ Vérifier</h3><p>${x.verifier}</p></div>
+      </div>
+      <nav class="suite">${prec ? `<a href="#pas-a-pas/${prec.id}">← ${esc(prec.titre)}</a>` : '<span></span>'}${suiv ? `<a href="#pas-a-pas/${suiv.id}">${esc(suiv.titre)} →</a>` : ''}</nav>`;
+    rendreSommaire();
+  }
+
+  // ------------------------------------------------ flux & réglages
+  $('#reglages').innerHTML = Q.reglages.map((t) => `<li><span>${t}</span></li>`).join('');
+  $('#flux').innerHTML = Q.flux.map((f) => `<article><span class="type">${esc(f.type)}</span><h3>${esc(f.nom)}</h3>
+    <div class="url"><code>${esc(f.url)}</code><button class="copier" data-copier="${esc(f.url)}">Copier</button></div><p>${esc(f.note)}</p></article>`).join('');
+  $('#couches').innerHTML = `<thead><tr><th>Service</th><th>Nom technique</th><th>Contenu</th></tr></thead><tbody>${Q.couches.map((c) => `<tr><td>${esc(c.service)}</td><td class="nom"><code>${esc(c.nom)}</code><button class="copier" data-copier="${esc(c.nom)}">Copier</button></td><td>${esc(c.titre)}</td></tr>`).join('')}</tbody>`;
+  $('#scr').innerHTML = `<thead><tr><th>Code</th><th>Nom</th><th>Quand on le croise</th><th>Unité</th></tr></thead><tbody>${Q.scr.map((s) => `<tr><td class="nom"><code>${esc(s.code)}</code></td><td>${esc(s.nom)}</td><td>${esc(s.usage)}</td><td>${esc(s.unite)}</td></tr>`).join('')}</tbody>`;
+  $('#vue-flux').addEventListener('click', (e) => { const b = e.target.closest('[data-copier]'); if (b) copier(b.dataset.copier, 'Copié : ' + b.dataset.copier.slice(0, 60)); });
+
+  // ------------------------------------------------ navigation
+  function aller(vue, majHash = true) {
+    ui.vue = vue;
+    $$('[data-vue]').forEach((b) => b.setAttribute('aria-selected', b.dataset.vue === vue));
+    $('#vue-extensions').hidden = vue !== 'extensions';
+    $('#vue-pas-a-pas').hidden = vue !== 'pas-a-pas';
+    $('#vue-flux').hidden = vue !== 'flux';
+    if (vue === 'pas-a-pas') rendreRecette();
+    if (majHash) history.replaceState(null, '', '#' + (vue === 'pas-a-pas' ? `pas-a-pas/${ui.recette}` : vue));
+  }
+  $$('[data-vue]').forEach((b) => b.addEventListener('click', () => aller(b.dataset.vue)));
+
+  function lireHash() {
+    const [vue, id] = location.hash.slice(1).split('/');
+    if (vue === 'pas-a-pas') {
+      if (id && Q.recettes.some((x) => x.id === id)) ui.recette = id;
+      aller('pas-a-pas', false);
+      if (id) $('.barre').scrollIntoView({ block: 'start' });
+    } else aller(vue === 'flux' ? 'flux' : 'extensions', false);
+  }
+  window.addEventListener('hashchange', lireHash);
+
+  let minuterie;
+  $('#chercher').addEventListener('input', (e) => {
+    clearTimeout(minuterie);
+    minuterie = setTimeout(() => {
+      ui.recherche = e.target.value.trim();
+      if (ui.vue === 'flux') aller('extensions');
+      if (ui.vue === 'extensions') rendreListe(); else rendreSommaire();
+    }, 120);
+  });
+
+  rendreListe();
+  lireHash();
+})();
+</script>
+</body>
+</html>
