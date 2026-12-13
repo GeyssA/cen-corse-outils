@@ -546,13 +546,13 @@
     // nom et statistiques, comme au dos d'une carte de joueur
     h += txt(180, 392, 'CEN Corse', `text-anchor="middle" font-family="${POL.serif}" font-weight="600" font-size="26" fill="#ffffff"`);
     h += txt(180, 409, 'Conservatoire d\'espaces naturels de Corse', `text-anchor="middle" font-family="${POL.sans}" font-size="10.5" fill="#b8c6cf"`);
-    h += `<path d="M56,421H304" stroke="${T.b}" stroke-opacity=".7" stroke-width="1"/><path d="M180,429V500" stroke="${T.b}" stroke-opacity=".45" stroke-width="1"/>`;
+    h += `<path d="M56,421H304" stroke="${T.b}" stroke-opacity=".7" stroke-width="1"/><path d="M182,426V492" stroke="${T.b}" stroke-opacity=".45" stroke-width="1"/>`;
     B.doms.forEach((x, i) => {
       const col = i < 4 ? 0 : 1, row = i % 4;
-      const xn = col ? 214 : 74, y = 444 + row * 18;
-      h += txt(xn, y, x.v ?? '–', `text-anchor="end" font-family="${POL.sans}" font-weight="700" font-size="14" fill="#ffffff"`);
-      h += `<rect x="${xn + 6}" y="${y - 8}" width="6" height="6" rx="1.5" fill="${couleurDom(x.d)}"/>`;
-      h += txt(xn + 16, y, esc(nomCarte(x.d)), `font-family="${POL.sans}" font-size="12" fill="#d5dee4"`);
+      const x0 = col ? 194 : 44, y = 438 + row * 17; // carré, nom, puis note calée à droite de la colonne
+      h += txt(x0 + 126, y, x.v ?? '–', `text-anchor="end" font-family="${POL.sans}" font-weight="700" font-size="13.5" fill="#ffffff"`);
+      h += `<rect x="${x0}" y="${y - 8}" width="6" height="6" rx="1.5" fill="${couleurDom(x.d)}"/>`;
+      h += txt(x0 + 11, y, esc(nomCarte(x.d)), `data-max="88" font-family="${POL.sans}" font-size="11.5" fill="#d5dee4"`);
     });
     h += `<path d="${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const [x, y] = pol(6, ang(i) + Math.PI / 8); return `${i ? 'L' : 'M'}${f1(180 + x)},${f1(525 + y)}`; }).join('')}Z" fill="none" stroke="${T.a}" stroke-opacity=".7" stroke-width="1.2"/>`;
     return h;
@@ -562,6 +562,8 @@
     const B = bilanGlobal();
     const T = TIERS[B.palier];
     $('#carte-svg').innerHTML = svgCarte(B);
+    // si la police de repli est plus large, on resserre le nom pour qu'il tienne dans sa colonne
+    $('#carte-svg').querySelectorAll('[data-max]').forEach((t) => { const m = +t.dataset.max; if (t.getComputedTextLength() > m) { t.setAttribute('textLength', m); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } });
     $('#carte-svg').setAttribute('aria-label', `Carte de la structure : note globale ${B.g ?? 'non calculée'} sur 100. ${B.doms.map((x) => `${x.d.nom} ${x.v ?? 'non noté'}`).join(', ')}.`);
     $('#carte-resume').innerHTML = B.g == null
       ? 'Aucune compétence n\'est notée.'
