@@ -471,15 +471,23 @@
   // une carte de joueur : note globale, octogone des huit domaines, statistiques par domaine.
   // Couleurs et polices écrites en dur dans le SVG pour pouvoir l'exporter en image.
 
-  const CW = 360, CH = 520;
-  const FORME = 'M36,8H324Q352,8 352,36V430Q352,450 334,458L190,514Q180,518 170,514L26,458Q8,450 8,430V36Q8,8 36,8Z';
+  const CW = 360, CH = 560;
+  // écusson aux bords arrondis : grands coins en haut, pointe douce en bas
+  const FORME = 'M42,8H318Q352,8 352,42V446C352,500 262,530 180,552C98,530 8,500 8,446V42Q8,8 42,8Z';
+  // emblème du CEN Corse, chargé une fois en data URL pour que l'export PNG le garde
+  let EMBLEME = null;
+  fetch('../assets/embleme-cen.png').then((r) => (r.ok ? r.blob() : Promise.reject()))
+    .then((b) => new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); }))
+    .then((u) => { EMBLEME = u; if (ui.vue === 'carte') rendreCarte(); })
+    .catch(() => {});
+  const nomCarte = (d) => d.court.split(' & ')[0];
   const POL = { serif: "'Source Serif 4', Georgia, serif", sans: "'DM Sans', 'Segoe UI', system-ui, sans-serif", mono: "'JetBrains Mono', Consolas, monospace" };
   const couleurDom = (d) => getComputedStyle(document.documentElement).getPropertyValue(`--d${d.couleur}`).trim();
   const f1 = (x) => x.toFixed(1);
 
   function svgCarte(B) {
     const T = TIERS[B.palier];
-    const cx = 180, cy = 229, RR = 74;
+    const cx = 180, cy = 250, RR = 74;
     const ang = (i) => (i * Math.PI) / 4; // huit axes, départ en haut, sens horaire, dans l'ordre de l'arbre
     const pt = (i, v) => { const [x, y] = pol((RR * v) / 100, ang(i)); return [cx + x, cy + y]; };
     const octo = (v) => `M${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => pt(i, v).map(f1).join(',')).join('L')}Z`;
@@ -504,13 +512,14 @@
       <path d="${FORME}" fill="url(#cf-fond)"/>
       <g clip-path="url(#cf-clip)" fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-width="1">${topo}</g>
       <path d="${FORME}" fill="none" stroke="url(#cf-bord)" stroke-width="3"/>
-      <path d="${FORME}" transform="translate(180 262) scale(.95) translate(-180 -262)" fill="none" stroke="${T.a}" stroke-opacity=".3" stroke-width="1.05"/>`;
+      <path d="${FORME}" transform="translate(180 280) scale(.95) translate(-180 -280)" fill="none" stroke="${T.a}" stroke-opacity=".3" stroke-width="1.05"/>`;
 
     // en-tête : note globale à gauche, bande CEN et palier à droite
     h += txt(40, 86, B.g ?? '–', `font-family="${POL.serif}" font-weight="600" font-size="62" fill="${T.a}"`);
     h += txt(43, 108, 'CEN', `font-family="${POL.mono}" font-weight="600" font-size="14" letter-spacing="2.2" fill="#ffffff"`);
-    h += `<path d="M43,117H88" stroke="${T.b}" stroke-opacity=".8" stroke-width="1"/>`;
-    h += txt(43, 133, 'CORSE', `font-family="${POL.mono}" font-size="10" letter-spacing="1.8" fill="#b8c6cf"`);
+    // l'écusson du club : l'emblème du CEN sur une pastille blanche
+    h += `<rect x="41" y="119" width="40" height="44" rx="9" fill="#ffffff"/>`;
+    if (EMBLEME) h += `<image href="${EMBLEME}" x="47" y="123" width="28" height="36" preserveAspectRatio="xMidYMid meet"/>`;
     h += `<rect x="262" y="28" width="31" height="4" fill="#78b01c"/><rect x="293" y="28" width="19" height="4" fill="#2f6fd0"/><rect x="312" y="28" width="6" height="4" fill="#d9781a"/>`;
     h += txt(318, 52, `CARTE ${T.nom.toUpperCase()}`, `text-anchor="end" font-family="${POL.mono}" font-size="10" letter-spacing="1.6" fill="${T.a}"`);
     h += txt(318, 68, mois, `text-anchor="end" font-family="${POL.mono}" font-size="10" fill="#8fa0ab"`);
@@ -535,17 +544,17 @@
     }).join('');
 
     // nom et statistiques, comme au dos d'une carte de joueur
-    h += txt(180, 375, 'CEN Corse', `text-anchor="middle" font-family="${POL.serif}" font-weight="600" font-size="26" fill="#ffffff"`);
-    h += txt(180, 392, 'Conservatoire d\'espaces naturels', `text-anchor="middle" font-family="${POL.sans}" font-size="10.5" fill="#b8c6cf"`);
-    h += `<path d="M66,403H294" stroke="${T.b}" stroke-opacity=".7" stroke-width="1"/><path d="M180,411V484" stroke="${T.b}" stroke-opacity=".45" stroke-width="1"/>`;
+    h += txt(180, 392, 'CEN Corse', `text-anchor="middle" font-family="${POL.serif}" font-weight="600" font-size="26" fill="#ffffff"`);
+    h += txt(180, 409, 'Conservatoire d\'espaces naturels de Corse', `text-anchor="middle" font-family="${POL.sans}" font-size="10.5" fill="#b8c6cf"`);
+    h += `<path d="M56,421H304" stroke="${T.b}" stroke-opacity=".7" stroke-width="1"/><path d="M180,429V500" stroke="${T.b}" stroke-opacity=".45" stroke-width="1"/>`;
     B.doms.forEach((x, i) => {
       const col = i < 4 ? 0 : 1, row = i % 4;
-      const xn = col ? 238 : 118, y = 427 + row * 18;
+      const xn = col ? 214 : 74, y = 444 + row * 18;
       h += txt(xn, y, x.v ?? '–', `text-anchor="end" font-family="${POL.sans}" font-weight="700" font-size="14" fill="#ffffff"`);
       h += `<rect x="${xn + 6}" y="${y - 8}" width="6" height="6" rx="1.5" fill="${couleurDom(x.d)}"/>`;
-      h += txt(xn + 16, y, esc(x.d.code), `font-family="${POL.mono}" font-size="10.5" letter-spacing=".6" fill="#b8c6cf"`);
+      h += txt(xn + 16, y, esc(nomCarte(x.d)), `font-family="${POL.sans}" font-size="12" fill="#d5dee4"`);
     });
-    h += `<path d="${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const [x, y] = pol(6, ang(i) + Math.PI / 8); return `${i ? 'L' : 'M'}${f1(180 + x)},${f1(497 + y)}`; }).join('')}Z" fill="none" stroke="${T.a}" stroke-opacity=".7" stroke-width="1.2"/>`;
+    h += `<path d="${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const [x, y] = pol(6, ang(i) + Math.PI / 8); return `${i ? 'L' : 'M'}${f1(180 + x)},${f1(525 + y)}`; }).join('')}Z" fill="none" stroke="${T.a}" stroke-opacity=".7" stroke-width="1.2"/>`;
     return h;
   }
 
