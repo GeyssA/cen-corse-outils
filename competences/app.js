@@ -472,8 +472,8 @@
   // Couleurs et polices écrites en dur dans le SVG pour pouvoir l'exporter en image.
 
   const CW = 360, CH = 560;
-  // écusson aux bords arrondis : grands coins en haut, pointe douce en bas
-  const FORME = 'M42,8H318Q352,8 352,42V446C352,500 262,530 180,552C98,530 8,500 8,446V42Q8,8 42,8Z';
+  // carte rectangulaire aux coins arrondis : rien ne peut déborder sur des bords en biais
+  const FORME = 'M38,8H322Q352,8 352,38V522Q352,552 322,552H38Q8,552 8,522V38Q8,8 38,8Z';
   // emblème du CEN Corse, chargé une fois en data URL pour que l'export PNG le garde
   let EMBLEME = null;
   fetch('../assets/embleme-cen.png').then((r) => (r.ok ? r.blob() : Promise.reject()))
@@ -487,7 +487,7 @@
 
   function svgCarte(B) {
     const T = TIERS[B.palier];
-    const cx = 180, cy = 250, RR = 74;
+    const cx = 180, cy = 250, RR = 68;
     const ang = (i) => (i * Math.PI) / 4; // huit axes, départ en haut, sens horaire, dans l'ordre de l'arbre
     const pt = (i, v) => { const [x, y] = pol((RR * v) / 100, ang(i)); return [cx + x, cy + y]; };
     const octo = (v) => `M${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => pt(i, v).map(f1).join(',')).join('L')}Z`;
