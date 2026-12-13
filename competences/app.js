@@ -620,7 +620,10 @@
     $('#echelle').hidden = !ui.edition;
     $('#echelle').innerHTML = ECHELLE.map(([a, b, t]) => `<span><b>${a === b ? a : `${a}–${b}`}</b> ${esc(t)}</span>`).join('') + '<span><b>◐</b> en appui, hors note</span>';
     $('#filtres').innerHTML = Object.entries(FILTRES).map(([k, [l, g]]) => `<button aria-pressed="${ui.filtre === k}" data-filtre="${k}">${l} <span>${toutes.filter((c) => visible(c) && g(c)).length}</span></button>`).join('');
-    $('#liste-comp').innerHTML = domaines.map((d) => {
+    // dans la liste, géomatique passe en bas, sur la même ligne que sciences & recherche
+    const ORDRE_LISTE = ['faune', 'gestion', 'com', 'projets', 'flore', 'foncier', 'sciences', 'geo'];
+    const rang = (d) => { const i = ORDRE_LISTE.indexOf(d.id); return i < 0 ? 99 : i; };
+    $('#liste-comp').innerHTML = [...domaines].sort((a, b) => rang(a) - rang(b)).map((d) => {
       const branches = d.branches.map((b) => {
         const lignes = b.comp.filter(garde);
         if (!lignes.length && !(ui.edition && ui.filtre === 'tous')) return '';
