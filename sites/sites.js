@@ -18,7 +18,9 @@
  *   sources     documents d'où viennent les informations
  *
  * Sites comptés : ceux de la couche SIG des sites gérés au 31 décembre 2025 (enregistrée en juillet 2026),
- * moins Pantano, dont la gestion s'est arrêtée à cette date.
+ * moins Pantano, dont la gestion s'est arrêtée à cette date, plus Cala Piscona, absente de la couche
+ * alors que son AOT court jusqu'en 2028. Pour les sites du domaine public maritime, les contours et les
+ * échéances viennent des arrêtés signés et de la couche des AOT du projet flore.
  * Après une modification, relancer maj-contours.py : les exports SIG reprennent ces fiches.
  */
 window.CEN_SITES = {
@@ -106,7 +108,8 @@ window.CEN_SITES = {
   sites: [
     {
       code: "PORT", nom: "Portigliolu", projet: "buglosse",
-      groupe: "Littoral", maitrise: "dpm", debut: 1993, declaree: 0.56,
+      groupe: "Littoral", maitrise: "dpm", debut: 1993, fin: 2019, declaree: 0.56,
+      averifier: "Compté parce qu'il figure dans la couche SIG 2025 des sites gérés, mais la dernière AOT retrouvée s'arrêtait en 2019 : gestion à confirmer.",
       milieu: "Littoral, dunes sableuses", altitude: "2 m",
       description: "Cordon dunaire qui borde la plaine du Rizzanese, dans le golfe du Valinco. La Buglosse crépue y est bien présente, avec la sous-espèce valincoana, propre à ce golfe.",
       especes: ["Buglosse crépue", "Panicaut maritime", "Roquette de mer", "Lys de mer"],
@@ -118,6 +121,7 @@ window.CEN_SITES = {
     {
       code: "CAPP", nom: "Cappicciolu", projet: "buglosse",
       groupe: "Littoral", maitrise: "dpm", debut: 2003, declaree: 0.03,
+      averifier: "Compté parce qu'il figure dans la couche SIG 2025 des sites gérés, mais absent de la liste des AOT en vigueur : gestion à confirmer.",
       milieu: "Littoral, dunes sableuses", altitude: "1 m",
       description: "Plage d'environ 250 mètres de long sur 10 à 15 mètres de large, nichée dans un creux du socle rocheux. Un fourré à lentisques la sépare du lotissement voisin.",
       especes: ["Buglosse crépue", "Panicaut maritime", "Roquette de mer", "Lys de mer"],
@@ -128,7 +132,7 @@ window.CEN_SITES = {
     },
     {
       code: "CANN", nom: "Cannella", projet: "buglosse",
-      groupe: "Littoral", maitrise: "dpm", debut: 2003, declaree: 0.077,
+      groupe: "Littoral", maitrise: "dpm", debut: 2003, fin: 2029, declaree: 0.1688,
       milieu: "Littoral, dunes sableuses", altitude: "1 m",
       description: "Petite baie au débouché du ruisseau de Cannella. La dune a été fortement remodelée par les aménagements, justement là où pousse la Buglosse crépue.",
       especes: ["Buglosse crépue", "Panicaut maritime", "Roquette de mer", "Lys de mer"],
@@ -137,42 +141,58 @@ window.CEN_SITES = {
         "2025 : grand chantier d'arrachage des figuiers de Barbarie, yuccas, agaves et griffes de sorcière",
         "Comptage annuel de la Buglosse crépue"
       ],
-      cadre: "Autorisation d'occupation du domaine public maritime, depuis 2003",
+      cadre: "Autorisation d'occupation du domaine public maritime, depuis 2003 ; deux arrêtés du 4 mars 2025, valables jusqu'au 31 décembre 2029",
       acces: "Plage ouverte au public, très fréquentée l'été. Rester sur le platelage.",
-      sources: ["Livret des sites, 2018", "Rapport d'activité 2025"]
+      sources: ["Arrêtés préfectoraux 2025-031S et 2025-032S", "Livret des sites, 2018", "Rapport d'activité 2025"]
     },
     {
       code: "FAVO", nom: "Favone", projet: "buglosse",
-      groupe: "Littoral", maitrise: "dpm", debut: 2003, declaree: 0.7486,
+      groupe: "Littoral", maitrise: "dpm", debut: 2003, fin: 2027, declaree: 0.7486,
       milieu: "Littoral, dunes sableuses", altitude: "2 m",
       description: "Anse d'environ 500 mètres, entre la rivière de Favone au nord et le ruisseau de Cicolellu au sud. La végétation naturelle des dunes y est très appauvrie par la fréquentation et les aménagements.",
       especes: ["Buglosse crépue", "Panicaut maritime", "Roquette de mer", "Lys de mer"],
       actions: ["Comptage annuel de la Buglosse crépue", "Arrachage des griffes de sorcière", "Accueil du public et panneaux d'information"],
-      cadre: "Convention sur le domaine public maritime, mise à jour en 2013",
+      cadre: "Autorisation d'occupation du domaine public maritime ; deux arrêtés de 2023, valables jusqu'au 31 décembre 2027",
       acces: "Plage ouverte au public, très fréquentée l'été.",
-      sources: ["Livret des sites, 2018", "Rapport d'activité 2025"]
+      sources: ["Arrêtés préfectoraux 2023-116S et 2023-117S", "Livret des sites, 2018", "Rapport d'activité 2025"]
+    },
+    {
+      code: "PISC", nom: "Cala Piscona", projet: "buglosse",
+      groupe: "Littoral", maitrise: "dpm", debut: 2018, fin: 2028, declaree: 0.5517,
+      averifier: "Absent de la couche SIG 2025 des sites gérés, compté ici parce que son AOT court jusqu'en 2028.",
+      milieu: "Littoral, dunes sableuses",
+      description: "Plage peu fréquentée et peu aménagée de la rive nord du golfe du Valinco. La Buglosse crépue y est suivie depuis 2000, avec la sous-espèce valincoana, propre à ce golfe. L'effectif reste faible : 205 pieds en 2020, dont 36 en fleur.",
+      especes: ["Buglosse crépue"],
+      actions: [
+        "Comptage annuel de la Buglosse crépue",
+        "2020 : barrière en corde, marches et panneau à l'entrée sud-est, pour canaliser le passage et laisser la dune cicatriser",
+        "À traiter : griffes de sorcière, arroche marine et pins maritimes, qui gagnent sur la dune"
+      ],
+      cadre: "Autorisation d'occupation du domaine public maritime, depuis 2018 ; arrêté du 15 novembre 2023, valable jusqu'au 31 décembre 2028",
+      acces: "Plage ouverte au public. Passer par l'entrée aménagée.",
+      sources: ["Arrêté préfectoral 2023-130S", "Gestion des sites à Anchusa crispa du Valinco, rapport 2020"]
     },
     {
       code: "CASE", nom: "Casetta Bianca", projet: "silene",
-      groupe: "Littoral", maitrise: "inconnu", debut: 1994, declaree: 0.1118,
-      averifier: "Cadre juridique à préciser.",
+      groupe: "Littoral", maitrise: "dpm", debut: 1994, fin: 2029, declaree: 0.1118,
       milieu: "Littoral",
       description: "Station littorale à Silène velouté du golfe de Porto-Vecchio, une plante protégée qui ne pousse que sur quelques côtes de Corse et de Sardaigne. Ses effectifs sont comptés depuis 1996.",
       especes: ["Silène velouté"],
       actions: ["Comptage annuel du Silène velouté", "Lutte contre les griffes de sorcière", "Sensibilisation du public et des scolaires"],
+      cadre: "Autorisation d'occupation du domaine public maritime ; arrêté du 4 mars 2025, valable jusqu'au 31 décembre 2029",
       acces: "Station fragile : ne pas piétiner la végétation du bord de mer.",
-      sources: ["Gestion des sites à Silene velutina, rapport 2022", "Rapport d'activité 2024"]
+      sources: ["Arrêté préfectoral 2025-033S", "Gestion des sites à Silene velutina, rapport 2022", "Rapport d'activité 2024"]
     },
     {
       code: "PUNT", nom: "Punta Rossa", projet: "silene",
-      groupe: "Littoral", maitrise: "inconnu", debut: 1994, declaree: 0.4109,
-      averifier: "Cadre juridique à préciser.",
+      groupe: "Littoral", maitrise: "dpm", debut: 1994, fin: 2029, declaree: 0.4109,
       milieu: "Littoral",
       description: "Deuxième station littorale du golfe de Porto-Vecchio. D'une année à l'autre, l'effectif total varie beaucoup avec le nombre de jeunes plants ; celui des pieds fleuris reste à peu près stable.",
       especes: ["Silène velouté"],
       actions: ["Comptage annuel du Silène velouté", "Lutte contre les plantes envahissantes", "Sensibilisation du public et des scolaires"],
+      cadre: "Autorisation d'occupation du domaine public maritime ; arrêté du 4 mars 2025, valable jusqu'au 31 décembre 2029",
       acces: "Station fragile : ne pas piétiner la végétation du bord de mer.",
-      sources: ["Gestion des sites à Silene velutina, rapport 2022", "Rapport d'activité 2024"]
+      sources: ["Arrêté préfectoral 2025-034S", "Gestion des sites à Silene velutina, rapport 2022", "Rapport d'activité 2024"]
     },
     {
       code: "PANT", nom: "Pantano", projet: "tenda",
@@ -283,7 +303,7 @@ window.CEN_SITES = {
     {
       code: "CAMP", nom: "Campitellu", projet: "buglosse",
       groupe: "Littoral", maitrise: "dpm", statut: "terminee", debut: 2000, declaree: 0.01,
-      averifier: "Date de fin de gestion à préciser.",
+      averifier: "Date de fin de gestion à préciser : la dernière AOT retrouvée s'arrêtait en 2019.",
       milieu: "Littoral, dunes sableuses", altitude: "1 m",
       description: "Plage d'environ 700 mètres de long. La Buglosse crépue n'y a plus été vue depuis 2000, malgré l'arrachage des griffes de sorcière, la pose de ganivelles et des essais de semis.",
       especes: ["Panicaut maritime", "Roquette de mer", "Lys de mer"],
@@ -294,25 +314,37 @@ window.CEN_SITES = {
     },
     {
       code: "ZIGL", nom: "Ziglione", projet: "silene",
-      groupe: "Littoral", maitrise: "dpm", statut: "autorisation", debut: 2000, declaree: 0.023,
+      groupe: "Littoral", maitrise: "dpm", statut: "autorisation", debut: 2000, fin: 2029, declaree: 0.235,
       milieu: "Îlot rocheux", altitude: "5 m",
       description: "Îlot du golfe de Porto-Vecchio, à 170 mètres de la côte. Le Silène velouté s'y développe bien depuis l'élimination du figuier de Barbarie. Une colonie de hérons s'y est installée : 35 nids comptés en 2022.",
       especes: ["Silène velouté", "Héron garde-bœufs", "Aigrette garzette"],
       actions: ["Comptage annuel du Silène velouté", "Élimination du figuier de Barbarie", "Suivi de la colonie de hérons"],
-      cadre: "Autorisation d'occupation du domaine public maritime, depuis 2000",
+      cadre: "Autorisation d'occupation du domaine public maritime, depuis 2000 ; arrêté du 4 mars 2025, valable jusqu'au 31 décembre 2029",
       acces: "Débarquement interdit.",
-      sources: ["Livret des sites, 2018", "Gestion des sites à Silene velutina, rapport 2022"]
+      sources: ["Arrêté préfectoral 2025-037S", "Livret des sites, 2018", "Gestion des sites à Silene velutina, rapport 2022"]
     },
     {
       code: "STAG", nom: "Stagnolu", projet: "silene",
-      groupe: "Littoral", maitrise: "dpm", statut: "autorisation", debut: 2000, declaree: 0.008,
+      groupe: "Littoral", maitrise: "dpm", statut: "autorisation", debut: 2000, fin: 2029, declaree: 0.08,
       milieu: "Îlot rocheux", altitude: "1 m",
       description: "Îlot étroit et allongé du golfe de Porto-Vecchio, à 175 mètres de la côte. C'est lui qui porte la plus grande population de Silène velouté des sept stations suivies, avec quelques pieds albinos.",
       especes: ["Silène velouté"],
       actions: ["Comptage annuel du Silène velouté", "Surveillance de la fréquentation"],
-      cadre: "Autorisation d'occupation du domaine public maritime, depuis 2000",
+      cadre: "Autorisation d'occupation du domaine public maritime, depuis 2000 ; arrêté du 4 mars 2025, valable jusqu'au 31 décembre 2029",
       acces: "Débarquement interdit.",
-      sources: ["Livret des sites, 2018", "Gestion des sites à Silene velutina, rapport 2022"]
+      sources: ["Arrêté préfectoral 2025-036S", "Livret des sites, 2018", "Gestion des sites à Silene velutina, rapport 2022"]
+    },
+    {
+      code: "ARAS", nom: "Punta d'Arasu", projet: "silene",
+      groupe: "Littoral", maitrise: "dpm", statut: "confirmer", declaree: 0.0414,
+      averifier: "Inscrite dans la liste des AOT jusqu'en 2029, mais ni arrêté ni convention signés n'ont été retrouvés.",
+      milieu: "Littoral",
+      description: "Troisième station littorale à Silène velouté, dans le golfe de San Ciprianu. Elle a presque disparu : un seul pied fleuri retrouvé en 2022.",
+      especes: ["Silène velouté"],
+      actions: ["Comptage annuel du Silène velouté, depuis 1998"],
+      cadre: "Autorisation d'occupation du domaine public maritime, à confirmer",
+      acces: "Station fragile : ne pas piétiner la végétation du bord de mer.",
+      sources: ["Liste des AOT du projet flore", "Gestion des sites à Silene velutina, rapport 2022"]
     },
     {
       code: "CORN", nom: "Cornuta", projet: "silene",
@@ -327,14 +359,14 @@ window.CEN_SITES = {
     },
     {
       code: "ROSC", nom: "Roscana", projet: "silene",
-      groupe: "Littoral", maitrise: "dpm", statut: "autorisation", debut: 2000, declaree: 0.03,
+      groupe: "Littoral", maitrise: "dpm", statut: "autorisation", debut: 2000, fin: 2029, declaree: 0.315,
       milieu: "Îlot rocheux", altitude: "8 m",
       description: "Îlot du golfe de Pinarellu, à 900 mètres de la côte. Le Silène velouté y tient avec très peu de pieds (13 en 2022), à côté du Phyllodactyle d'Europe, un petit gecko des îles.",
       especes: ["Silène velouté", "Phyllodactyle d'Europe"],
       actions: ["Comptage annuel du Silène velouté", "Suivi du Phyllodactyle d'Europe depuis 2008", "Limitation du stationnement des oiseaux marins"],
-      cadre: "Autorisation d'occupation du domaine public maritime, depuis 2000",
+      cadre: "Autorisation d'occupation du domaine public maritime, depuis 2000 ; arrêté du 4 mars 2025, valable jusqu'au 31 décembre 2029",
       acces: "Débarquement interdit.",
-      sources: ["Livret des sites, 2018", "Gestion des sites à Silene velutina, rapport 2022"]
+      sources: ["Arrêté préfectoral 2025-035S", "Livret des sites, 2018", "Gestion des sites à Silene velutina, rapport 2022"]
     },
     {
       code: "SIAL", nom: "Sialiccia", projet: "tavignanu",

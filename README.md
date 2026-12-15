@@ -32,8 +32,7 @@ Carte, fiches, surfaces et couches SIG de tous les terrains gérés par le CEN C
 - `contours.js` : les contours et tout ce qui se calcule dessus (surface, communes, zonages). Fichier généré, à ne pas modifier.
 - `export/` : les couches proposées au téléchargement (GeoPackage et Shapefile zippé, Lambert-93). Fichiers générés.
 - `maj-contours.py` : régénère `contours.js` et `export/` depuis la couche SIG du foncier.
-- `app.js` et `surfaces.js` : la carte et la vue « Surfaces ».
-- `fond.js` : le fond « Plan » (OpenStreetMap par OpenFreeMap, relief et courbes de niveau de l'IGN), avec une palette de jour et une de nuit.
+- `app.js` et `surfaces.js` : la carte et la vue « Surfaces ». Les fonds (Relief, Plan, Satellite) sont ceux de la carte des serpentinites.
 
 Après une modification de la couche dans QGIS :
 

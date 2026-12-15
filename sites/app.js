@@ -13,7 +13,7 @@
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
+    }).replace(/ (?=[:;?!»])/g, "\u00a0"); // pas de deux-points en début de ligne
   }
   function sansAccents(s) {
     return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -62,20 +62,10 @@
     );
   }
 
-  // Fond dessiné par fond.js ; sans WebGL, le Plan IGN le remplace
-  function plan() {
-    var gl = null;
-    try { gl = window.maplibregl && L.maplibreGL && document.createElement("canvas").getContext("webgl2"); } catch (e) {}
-    if (!gl) return ign("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "PM_0_19", "png", { bounds: [[41, 6.5], [43.9, 10]] });
-    return L.maplibreGL({
-      style: window.CEN_FOND(document.documentElement.dataset.theme), fadeDuration: 0,
-      attributionControl: { customAttribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://openfreemap.org/">OpenFreeMap</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a>, © <a href="https://www.ign.fr/">IGN</a>' }
-    });
-  }
-  function teinterPlan(theme) {
-    if (!fonds || !fonds.plan.getMaplibreMap) return;
-    fonds.plan.options.style = window.CEN_FOND(theme);
-    if (fonds.plan.getMaplibreMap()) fonds.plan.getMaplibreMap().setStyle(fonds.plan.options.style, { diff: false });
+  // Les trois fonds de la carte des serpentinites (GeyssA/Serpentinites_2024_QR)
+  function esri(service) {
+    return L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/" + service + "/MapServer/tile/{z}/{y}/{x}",
+      { maxZoom: 19, attribution: "© Esri", className: "fond fond-" + service });
   }
 
   function creerCarte() {
@@ -85,19 +75,22 @@
     carte.attributionControl.setPrefix(false);
 
     fonds = {
-      plan: plan(),
-      photo: ign("ORTHOIMAGERY.ORTHOPHOTOS", "PM", "jpeg", {}),
-      relief: ign("IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW", "PM_0_18", "png", { className: "fond-relief", maxNativeZoom: 18 })
+      relief: esri("World_Topo_Map"),
+      plan: esri("World_Street_Map"),
+      satellite: esri("World_Imagery")
     };
     var inpn = { opacity: 0.55, maxNativeZoom: 16, zIndex: 5, attribution: '<a href="https://inpn.mnhn.fr/">INPN</a>' };
     zonages = {
       natura: L.layerGroup([ign("Patrinat_SIC", "PM_6_16", "png", inpn), ign("Patrinat_ZPS", "PM_6_16", "png", inpn)]),
       znieff: ign("Patrinat_ZNIEFF1", "PM_6_16", "png", inpn)
     };
-    fonds.plan.addTo(carte);
+    fonds.relief.addTo(carte);
     reperes = L.layerGroup().addTo(carte);
+    carte.on("zoomend", function () {
+      $("carte").classList.toggle("demi-zoom", carte.getZoom() % 1 !== 0);
+      dessinerReperes();
+    });
     voirCorse();
-    carte.on("zoomend", dessinerReperes);
   }
 
   function voirCorse() {
@@ -153,7 +146,11 @@
       var couleurs = p.codes.map(function (c) { return projets[parCode[c].projet].couleur; });
       var couleur = couleurs.every(function (c) { return c === couleurs[0]; }) ? couleurs[0] : "#4a5b68";
       var ll = seul ? p.lls[0] : L.latLngBounds(p.lls).getCenter();
-      var aGauche = ll.lng < 9.05;
+      // Nom à gauche sur la côte ouest, ou quand un autre repère occupe la droite
+      var aGauche = ll.lng < 9.05 || paquets.some(function (q) {
+        var dx = q.px.x - p.px.x;
+        return q !== p && dx > 0 && dx < 90 && Math.abs(q.px.y - p.px.y) < 24;
+      });
       // Au-delà de trois sites, seulement le nom de la commune la plus représentée
       var etiquette = noms;
       if (noms.length > 3) {
@@ -404,7 +401,7 @@
     if (e.target.name === "fond") {
       Object.keys(fonds).forEach(function (k) { if (k !== v) carte.removeLayer(fonds[k]); });
       fonds[v].addTo(carte);
-      $("carte").classList.toggle("mer", v === "plan");
+      $("carte").classList.toggle("satellite", v === "satellite");
     } else if (e.target.checked) zonages[v].addTo(carte);
     else carte.removeLayer(zonages[v]);
   });
@@ -435,10 +432,9 @@
       var t = racine.dataset.theme === "dark" ? "light" : "dark";
       try { localStorage.setItem("proview.theme", t); } catch (e) {}
       appliquer(t);
-      teinterPlan(t);
     });
     window.addEventListener("storage", function (e) {
-      if (e.key === "proview.theme" && (e.newValue === "light" || e.newValue === "dark")) { appliquer(e.newValue); teinterPlan(e.newValue); }
+      if (e.key === "proview.theme" && (e.newValue === "light" || e.newValue === "dark")) appliquer(e.newValue);
     });
   })();
 

@@ -5,7 +5,7 @@
   --orange: #d9781a; --orange-texte: #a4570b;
   --encre: #0d1b27; --texte: #22323f; --texte-2: #4a5b68; --discret: #62717c;
   --papier: #f3f5f0; --carte: #ffffff; --ligne: #dde3dc; --ligne-forte: #c3ccc4;
-  --halo: #ffffff; --mer: #c3dfe9;
+  --halo: #ffffff;
   --serif: "Source Serif 4", Georgia, serif;
   --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -16,7 +16,7 @@
   --orange: #e08a34; --orange-texte: #f0a860;
   --encre: #eef2ee; --texte: #d3dad5; --texte-2: #a5b0aa; --discret: #93a19a;
   --papier: #0f1412; --carte: #171d1b; --ligne: #26302c; --ligne-forte: #3a4641;
-  --halo: #0f1412; --mer: #1a2c36;
+  --halo: #0f1412;
 }
 
 * { box-sizing: border-box; }
@@ -131,8 +131,9 @@ a.bouton { text-decoration: none; }
 
 /* Carte */
 .leaflet-container { font-family: var(--sans); }
-#carte.mer { background: var(--mer); } /* même couleur que l'eau de fond.js */
-:root[data-theme="dark"] .fond-relief { filter: brightness(.62); }
+/* Aux zooms intermédiaires, les tuiles réduites laisseraient voir un filet entre elles */
+.demi-zoom .fond img { width: 257px !important; height: 257px !important; mix-blend-mode: normal !important; }
+:root[data-theme="dark"] :is(.fond-World_Topo_Map, .fond-World_Street_Map) { filter: brightness(.66); }
 
 .repere { display: grid; place-items: center; }
 .repere i {
@@ -148,6 +149,7 @@ a.bouton { text-decoration: none; }
   font: 600 13.5px/1.2 var(--sans); white-space: nowrap;
   text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 5px var(--halo), 0 0 5px var(--halo);
 }
+.satellite .leaflet-tooltip.nom { --halo: #0b1114; color: #fff; }
 .leaflet-tooltip.nom::before { display: none; }
 .leaflet-bar a { color: #22323f; }
 :root[data-theme="dark"] .leaflet-bar a { background: var(--carte); color: var(--encre); border-color: var(--ligne-forte); }
