@@ -26,8 +26,23 @@ puis ouvrir http://localhost:8795.
 
 ## Sites en gestion (`sites/`)
 
-- `sites.js` : les fiches (description, projet, suivis, sources), à modifier à la main.
-- `contours.js` : les contours, générés depuis la couche SIG des sites gérés par `maj-contours.py` (mode d'emploi en tête du script).
+Carte, fiches et surfaces de tous les terrains gérés par le CEN Corse.
 
-Le dépôt est public : le script écarte les sites marqués `non_diffusion = 1`, qui apparaissent dans la liste sans être localisés.
-Leurs contours peuvent être ouverts depuis un fichier local, dans le navigateur ; ce fichier ne doit jamais être versé ici.
+- `sites.js` : les fiches (description, projet, cadre et durée de la maîtrise, suivis, sources), à modifier à la main.
+- `contours.js` : les contours et tout ce qui se calcule dessus (surface, communes, zonages). Fichier généré, à ne pas modifier.
+- `maj-contours.py` : régénère `contours.js` depuis la couche SIG du foncier.
+- `app.js` et `surfaces.js` : la carte et la vue « Surfaces ».
+
+Après une modification de la couche dans QGIS :
+
+```powershell
+py sites/maj-contours.py chemin\vers\foncier_cen_corse.gpkg
+```
+
+La couche attend un polygone par site et un champ `code`, le même que dans `sites.js`. Les surfaces sont géodésiques (ellipsoïde GRS80), donc comparables à une contenance cadastrale ; QGIS en Lambert-93 sans ellipsoïde donne environ 0,4 % de plus en Corse.
+
+Le dépôt est public : ni nom de propriétaire, ni numéro de parcelle, ni coût, ni pointage précis d'espèce protégée.
+
+## Bouton de retour
+
+Chaque outil porte un bouton « Tous les outils » vers la page d'accueil. À prévoir pour tout nouvel outil.

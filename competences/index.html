@@ -42,7 +42,7 @@
 
   header.haut { padding: 22px 0 0; }
   .haut .conteneur { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .retour { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--discret); text-decoration: none; padding: 8px 12px; border: 1px solid var(--ligne-forte); border-radius: 999px; }
+  .retour { display: inline-flex; align-items: center; gap: 8px; flex: none; font: 500 13.5px/1 var(--sans); color: var(--encre); text-decoration: none; white-space: nowrap; padding: 9px 15px 9px 11px; border: 1px solid var(--ligne-forte); border-radius: 999px; }
   .retour:hover { color: var(--encre); border-color: var(--encre); }
   .haut img { height: 44px; display: block; }
 
@@ -94,8 +94,8 @@
   .zoom button span { font-size: 13px; font-weight: 500; }
   .zoom button:hover { border-color: var(--encre); }
   .zoom svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  #arbre { display: block; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: none; user-select: none; }
-  #arbre.glisse { cursor: grabbing; }
+  #dessin-arbre { display: block; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: none; user-select: none; }
+  #dessin-arbre.glisse { cursor: grabbing; }
   .legende { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 12px 18px 14px; border-top: 1px solid var(--ligne); font-size: 12.5px; color: var(--texte-2); }
   .legende span { display: inline-flex; align-items: center; gap: 7px; }
   .legende svg { overflow: visible; }
@@ -107,58 +107,58 @@
   /* plein écran : l'arbre prend tout l'écran */
   .arbre-cadre:fullscreen, .arbre-cadre.plein-fenetre { display: flex; flex-direction: column; width: 100vw; height: 100vh; border: 0; border-radius: 0; box-shadow: none; background: #fff; }
   .arbre-cadre.plein-fenetre { position: fixed; inset: 0; z-index: 100; height: 100dvh; }
-  .arbre-cadre:fullscreen #arbre, .arbre-cadre.plein-fenetre #arbre { flex: 1; min-height: 0; aspect-ratio: auto; height: auto; }
+  .arbre-cadre:fullscreen #dessin-arbre, .arbre-cadre.plein-fenetre #dessin-arbre { flex: 1; min-height: 0; aspect-ratio: auto; height: auto; }
   /* la légende passe dans le coin bas gauche, vide autour du cercle : l'arbre garde toute la hauteur */
   .arbre-cadre:fullscreen .legende, .arbre-cadre.plein-fenetre .legende { position: absolute; left: 14px; bottom: 12px; flex-direction: column; gap: 4px; padding: 10px 14px; border: 1px solid var(--ligne); border-radius: 10px; background: rgba(255, 255, 255, .92); }
   .arbre-cadre:fullscreen .fiche, .arbre-cadre.plein-fenetre .fiche { max-height: calc(100% - 90px); }
   body.arbre-plein { overflow: hidden; }
   .arbre-cadre::backdrop { background: #fff; }
 
-  #arbre .reperes circle { fill: none; stroke: #eef1ec; stroke-width: 1; }
-  #arbre .l { fill: none; stroke: var(--c); stroke-linecap: round; }
-  #arbre .l-tronc { stroke-width: 2.6; }
-  #arbre .l-branche { stroke-width: 1.7; opacity: .85; }
-  #arbre .l-feuille { stroke-width: 1; opacity: .55; }
-  #arbre .zone { stroke: transparent; stroke-width: 11; fill: none; }
-  #arbre .t-branche { font: 500 11px var(--sans); fill: var(--texte-2); paint-order: stroke; stroke: var(--carte); stroke-width: 5px; stroke-linejoin: round; letter-spacing: .01em; }
-  #arbre .t-feuille { font: 400 12.5px var(--sans); fill: var(--texte); }
-  #arbre .t-feuille .nb { font: 500 11px var(--mono); fill: var(--discret); }
-  #arbre .f { cursor: pointer; outline: none; }
-  #arbre .f:focus-visible .t-feuille, #arbre .f:hover .t-feuille { fill: var(--encre); font-weight: 600; }
+  #dessin-arbre .reperes circle { fill: none; stroke: #eef1ec; stroke-width: 1; }
+  #dessin-arbre .l { fill: none; stroke: var(--c); stroke-linecap: round; }
+  #dessin-arbre .l-tronc { stroke-width: 2.6; }
+  #dessin-arbre .l-branche { stroke-width: 1.7; opacity: .85; }
+  #dessin-arbre .l-feuille { stroke-width: 1; opacity: .55; }
+  #dessin-arbre .zone { stroke: transparent; stroke-width: 11; fill: none; }
+  #dessin-arbre .t-branche { font: 500 11px var(--sans); fill: var(--texte-2); paint-order: stroke; stroke: var(--carte); stroke-width: 5px; stroke-linejoin: round; letter-spacing: .01em; }
+  #dessin-arbre .t-feuille { font: 400 12.5px var(--sans); fill: var(--texte); }
+  #dessin-arbre .t-feuille .nb { font: 500 11px var(--mono); fill: var(--discret); }
+  #dessin-arbre .f { cursor: pointer; outline: none; }
+  #dessin-arbre .f:focus-visible .t-feuille, #dessin-arbre .f:hover .t-feuille { fill: var(--encre); font-weight: 600; }
   /* la tige de chaque feuille est une jauge de 0 à 10 */
-  #arbre .j-fond { fill: none; stroke: var(--piste); stroke-width: 5; stroke-linecap: round; }
-  #arbre .j-fond.vide { stroke: #c9d2c8; stroke-width: 1.3; stroke-dasharray: 1.5 3.5; }
-  #arbre .j-plein { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; }
-  #arbre .l-appui { fill: none; stroke: #d3dad2; stroke-width: 1.1; }
-  #arbre .m-pt.appui { fill: #fff; stroke: #9aa6a0; stroke-width: 1.2; }
-  #arbre .et-appui .t-feuille { fill: #8a969d; }
-  #arbre .m-pt.prio { fill: var(--carte); stroke: var(--encre); stroke-width: 1.8; }
-  #arbre .m-pt.croix { stroke: var(--discret); stroke-width: 1.4; }
-  #arbre .et-ecarte .t-feuille { fill: var(--discret); opacity: .55; text-decoration: line-through; }
-  #arbre .et-ecarte .l-feuille { opacity: .2; }
-  #arbre .et-anoter .t-feuille { fill: var(--texte-2); }
-  #arbre .f.chemin .j-fond:not(.vide) { stroke: #d9e0d6; }
-  #arbre .m-eq.plein { fill: var(--c); stroke: var(--carte); stroke-width: 1.5; }
-  #arbre .m-eq.plein.ref { stroke: var(--encre); stroke-width: 1.4; }
-  #arbre .m-eq.notions { fill: none; stroke: var(--c); stroke-width: 1.4; }
-  #arbre .m-eq.vide { fill: var(--ligne-forte); }
-  #arbre .m-eq.trou { fill: var(--carte); stroke: var(--manque); stroke-width: 2; stroke-dasharray: 2 2; }
-  #arbre .clade { fill: none; stroke: var(--c); stroke-width: 7; stroke-linecap: butt; }
-  #arbre .t-dom { font: 600 17px var(--serif); fill: var(--encre); cursor: zoom-in; letter-spacing: .005em; }
-  #arbre .t-dom:hover { text-decoration: underline; }
-  #arbre .coeur circle { fill: var(--carte); stroke: var(--ligne-forte); stroke-width: 1; }
-  #arbre .coeur text { text-anchor: middle; }
-  #arbre .coeur .c1 { font: 600 15px var(--serif); fill: var(--encre); }
-  #arbre .coeur .c2 { font: 600 13px var(--mono); fill: var(--encre); }
-  #arbre .coeur .c3 { font: 400 10px var(--mono); fill: var(--discret); }
+  #dessin-arbre .j-fond { fill: none; stroke: var(--piste); stroke-width: 5; stroke-linecap: round; }
+  #dessin-arbre .j-fond.vide { stroke: #c9d2c8; stroke-width: 1.3; stroke-dasharray: 1.5 3.5; }
+  #dessin-arbre .j-plein { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; }
+  #dessin-arbre .l-appui { fill: none; stroke: #d3dad2; stroke-width: 1.1; }
+  #dessin-arbre .m-pt.appui { fill: #fff; stroke: #9aa6a0; stroke-width: 1.2; }
+  #dessin-arbre .et-appui .t-feuille { fill: #8a969d; }
+  #dessin-arbre .m-pt.prio { fill: var(--carte); stroke: var(--encre); stroke-width: 1.8; }
+  #dessin-arbre .m-pt.croix { stroke: var(--discret); stroke-width: 1.4; }
+  #dessin-arbre .et-ecarte .t-feuille { fill: var(--discret); opacity: .55; text-decoration: line-through; }
+  #dessin-arbre .et-ecarte .l-feuille { opacity: .2; }
+  #dessin-arbre .et-anoter .t-feuille { fill: var(--texte-2); }
+  #dessin-arbre .f.chemin .j-fond:not(.vide) { stroke: #d9e0d6; }
+  #dessin-arbre .m-eq.plein { fill: var(--c); stroke: var(--carte); stroke-width: 1.5; }
+  #dessin-arbre .m-eq.plein.ref { stroke: var(--encre); stroke-width: 1.4; }
+  #dessin-arbre .m-eq.notions { fill: none; stroke: var(--c); stroke-width: 1.4; }
+  #dessin-arbre .m-eq.vide { fill: var(--ligne-forte); }
+  #dessin-arbre .m-eq.trou { fill: var(--carte); stroke: var(--manque); stroke-width: 2; stroke-dasharray: 2 2; }
+  #dessin-arbre .clade { fill: none; stroke: var(--c); stroke-width: 7; stroke-linecap: butt; }
+  #dessin-arbre .t-dom { font: 600 17px var(--serif); fill: var(--encre); cursor: zoom-in; letter-spacing: .005em; }
+  #dessin-arbre .t-dom:hover { text-decoration: underline; }
+  #dessin-arbre .coeur circle { fill: var(--carte); stroke: var(--ligne-forte); stroke-width: 1; }
+  #dessin-arbre .coeur text { text-anchor: middle; }
+  #dessin-arbre .coeur .c1 { font: 600 15px var(--serif); fill: var(--encre); }
+  #dessin-arbre .coeur .c2 { font: 600 13px var(--mono); fill: var(--encre); }
+  #dessin-arbre .coeur .c3 { font: 400 10px var(--mono); fill: var(--discret); }
   /* survol : on suit le chemin de la racine à la feuille */
-  #arbre.survol .dom:not(.chemin) { opacity: .45; }
-  #arbre.survol .dom.chemin .f:not(.chemin) { opacity: .45; }
-  #arbre .f.chemin .l-feuille { opacity: 1; stroke-width: 2; }
-  #arbre .pale { opacity: .18; }
-  #arbre .vise .t-feuille { font-weight: 600; fill: var(--encre); }
-  #arbre .sel .t-feuille { font-weight: 700; fill: var(--encre); text-decoration: underline; text-decoration-color: var(--c); }
-  #arbre .sel .l-feuille { opacity: 1; stroke-width: 2.4; }
+  #dessin-arbre.survol .dom:not(.chemin) { opacity: .45; }
+  #dessin-arbre.survol .dom.chemin .f:not(.chemin) { opacity: .45; }
+  #dessin-arbre .f.chemin .l-feuille { opacity: 1; stroke-width: 2; }
+  #dessin-arbre .pale { opacity: .18; }
+  #dessin-arbre .vise .t-feuille { font-weight: 600; fill: var(--encre); }
+  #dessin-arbre .sel .t-feuille { font-weight: 700; fill: var(--encre); text-decoration: underline; text-decoration-color: var(--c); }
+  #dessin-arbre .sel .l-feuille { opacity: 1; stroke-width: 2.4; }
 
   .bulle { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; max-width: 250px; background: var(--encre); color: #fff; padding: 9px 11px; border-radius: 10px; font-size: 12.5px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 10px 30px rgba(13, 27, 39, .25); }
   .bulle b { font-weight: 600; }
@@ -362,7 +362,7 @@
 <div class="bande" aria-hidden="true"><span></span><span></span><span></span></div>
 <header class="haut">
   <div class="conteneur">
-    <a href="../" class="retour" title="Retour aux outils du CEN Corse">← Outils du CEN Corse</a>
+    <a href="../" class="retour" title="Revenir à la page des outils du CEN Corse"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Tous les outils</a>
     <img src="../assets/logo.png" alt="CEN Corse">
   </div>
 </header>
@@ -408,7 +408,7 @@
           <button id="plein-ecran" aria-pressed="false" title="Afficher l'arbre en plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Plein écran</span></button>
         </div>
       </div>
-      <svg id="arbre" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arbre radial des compétences du CEN Corse, par domaine et par branche"></svg>
+      <svg id="dessin-arbre" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arbre radial des compétences du CEN Corse, par domaine et par branche"></svg>
       <div class="bulle" id="bulle" hidden></div>
       <div class="legende" id="legende"></div>
       <aside class="carte fiche" id="fiche" aria-live="polite" hidden></aside>

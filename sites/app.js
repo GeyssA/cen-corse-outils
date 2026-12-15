@@ -18,10 +18,25 @@
     return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   }
   function nombre(x, dec) { return x.toLocaleString("fr-FR", { maximumFractionDigits: dec }); }
-  function surface(s) {
-    if (s.surface == null) return "";
-    return s.surface < 1 ? nombre(Math.round(s.surface * 100) * 100, 0) + " m²" : nombre(s.surface, 1) + " ha";
+  function surface(ha) {
+    return ha < 1 ? nombre(Math.round(ha * 1000) * 10, 0) + " m²" : nombre(ha, ha < 100 ? 1 : 0) + " ha";
   }
+  function enVigueur(l) { return l.filter(function (s) { return !s.statut; }); }
+  function somme(l) { return l.reduce(function (t, s) { return t + s.ha; }, 0); }
+
+  // Surfaces, communes et zonages calculés par maj-contours.py
+  window.CEN_CONTOURS.features.forEach(function (f) {
+    var s = parCode[f.properties.code];
+    if (!s) return;
+    Object.assign(s, f.properties, { geometrie: f.geometry });
+    s.secteur = s.communes.map(function (c) { return c[0]; }).join(", ");
+  });
+  sites = donnees.sites = sites.filter(function (s) { return s.geometrie; });
+
+  // Une couleur par projet, une par thème
+  document.head.appendChild(document.createElement("style")).textContent = donnees.projets.map(function (p) {
+    return ".p-" + p.id + "{--c:" + p.couleur + "}:root[data-theme=dark] .p-" + p.id + "{--c:" + p.sombre + "}";
+  }).join("");
 
   /* ---------- Carte ---------- */
   var reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -76,27 +91,25 @@
 
   function style(code, fort) {
     var c = projets[parCode[code].projet].couleur;
-    return { color: c, weight: fort ? 4 : 2.5, fillColor: c, fillOpacity: fort ? 0.34 : 0.22 };
+    var attente = parCode[code].statut === "signature";
+    return { color: c, weight: fort ? 4 : 2.5, dashArray: attente ? "7 6" : null, fillColor: c, fillOpacity: (fort ? 0.34 : 0.22) / (attente ? 2 : 1) };
   }
 
-  function ajouterContours(collection) {
-    var ajoutes = [];
-    ((collection && collection.features) || []).forEach(function (f) {
-      var code = f && f.properties && f.properties.code;
-      var s = parCode[code];
-      if (!s || !f.geometry || !/^(Multi)?Polygon$/.test(f.geometry.type)) return;
-      if (s.surface == null) s.surface = Number(f.properties.surface_ha);
-      s.localise = true;
-      ajoutes.push(code);
-      if (!carte) return;
-      if (contours[code]) carte.removeLayer(contours[code]);
-      contours[code] = L.geoJSON(f, { style: style(code, false) })
-        .on("click", function () { ouvrir(code); })
-        .on("mouseover", function () { survoler(code, true); })
-        .on("mouseout", function () { survoler(code, false); })
+  function ajouterContours() {
+    if (!carte) return;
+    sites.forEach(function (s) {
+      contours[s.code] = L.geoJSON(s.geometrie, { style: style(s.code, false) })
+        .on("click", function () { ouvrir(s.code); })
+        .on("mouseover", function () { survoler(s.code, true); })
+        .on("mouseout", function () { survoler(s.code, false); })
         .addTo(carte);
+      // Le repère se pose sur la plus grande partie du site, pas entre deux îlots
+      (s.geometrie.type === "Polygon" ? [s.geometrie.coordinates] : s.geometrie.coordinates).forEach(function (p) {
+        var b = L.latLngBounds(p[0].map(function (c) { return [c[1], c[0]]; }));
+        var t = (b.getNorth() - b.getSouth()) * (b.getEast() - b.getWest());
+        if (!s.partie || t > s.partie.taille) s.partie = { taille: t, b: b };
+      });
     });
-    return ajoutes;
   }
 
   function dessinerReperes() {
@@ -109,7 +122,7 @@
     Object.keys(contours).forEach(function (code) {
       if (!visibles[code]) { carte.removeLayer(contours[code]); return; }
       contours[code].addTo(carte);
-      var b = contours[code].getBounds();
+      var b = parCode[code].partie.b;
       var ll = proche ? L.latLng(b.getNorth(), b.getCenter().lng) : b.getCenter();
       var px = carte.latLngToLayerPoint(ll);
       // Les points qui se touchent à l'écran sont réunis
@@ -126,17 +139,25 @@
       var couleur = couleurs.every(function (c) { return c === couleurs[0]; }) ? couleurs[0] : "#4a5b68";
       var ll = seul ? p.lls[0] : L.latLngBounds(p.lls).getCenter();
       var aGauche = ll.lng < 9.05;
+      // Au-delà de trois sites, seulement le nom de la commune la plus représentée
+      var etiquette = noms;
+      if (noms.length > 3) {
+        var n = {};
+        p.codes.forEach(function (c) { var k = parCode[c].communes[0][0]; n[k] = (n[k] || 0) + 1; });
+        etiquette = [Object.keys(n).sort(function (a, b) { return n[b] - n[a]; })[0]];
+      }
       var m = L.marker(ll, {
         keyboard: !proche,
         interactive: !proche,
         alt: noms.join(", "),
+        title: seul ? "" : noms.join(", "),
         icon: L.divIcon({
           className: "repere" + (seul ? "" : " groupe-sites"),
           html: proche ? "" : '<i style="--c:' + couleur + '">' + (seul ? "" : p.codes.length) + "</i>",
           iconSize: proche ? [0, 0] : [30, 30]
         })
       });
-      m.bindTooltip(noms.map(esc).join("<br>"), {
+      m.bindTooltip(etiquette.map(esc).join("<br>"), {
         permanent: true, className: "nom", opacity: 1,
         direction: proche ? "top" : aGauche ? "left" : "right",
         offset: proche ? [0, -4] : [aGauche ? -14 : 14, 0]
@@ -188,17 +209,17 @@
     $("liste").innerHTML = donnees.projets.map(function (p) {
       var l = retenus.filter(function (s) { return s.projet === p.id; });
       if (!l.length) return "";
-      return '<section class="groupe"><h2><span class="pastille" style="--c:' + p.couleur + '"></span>' + esc(p.nom) + "</h2><ul>" +
+      return '<section class="groupe p-' + p.id + '"><h2><span class="pastille"></span>' + esc(p.nom) + (l.length > 1 && enVigueur(l).length ? '<span class="ha">' + surface(somme(enVigueur(l))) + "</span>" : "") + "</h2><ul>" +
         l.map(function (s) {
-          return '<li><button class="site" type="button" data-code="' + s.code + '"><b>' + esc(s.nom) + '</b><span class="ha">' + surface(s) +
-            '</span><span class="ou">' + esc(s.secteur) + " · " + esc(s.milieu) + (s.localise ? "" : " · non localisé") + "</span></button></li>";
+          return '<li><button class="site" type="button" data-code="' + s.code + '"><b>' + esc(s.nom) + '</b><span class="ha">' + surface(s.ha) +
+            '</span><span class="ou">' + esc(s.secteur) + " · " + esc(s.milieu) + (s.statut ? " · en cours de signature" : "") + "</span></button></li>";
         }).join("") + "</ul></section>";
     }).join("");
 
-    var sans = retenus.filter(function (s) { return !s.localise; }).length;
-    $("compte").textContent = retenus.length + (retenus.length > 1 ? " sites" : " site") +
-      (mots.length ? " sur " + sites.length : "") +
-      (sans ? ", dont " + sans + (sans > 1 ? " non localisés" : " non localisé") : "");
+    var v = enVigueur(retenus), attente = retenus.length - v.length;
+    $("compte").textContent = v.length + (v.length > 1 ? " sites" : " site") + (mots.length ? " sur " + enVigueur(sites).length : "") +
+      (v.length ? ", " + (somme(v) < 1 ? surface(somme(v)) : nombre(somme(v), somme(v) < 100 ? 1 : 0) + " ha") : "") +
+      (attente ? (v.length ? ", et " : " ; ") + attente + " en cours de signature" : "");
     $("vide").hidden = retenus.length > 0;
     dessinerReperes();
   }
@@ -209,7 +230,7 @@
   function puces(l) { return '<ul class="puces">' + l.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>"; }
 
   function zonage(z) {
-    var url = "https://inpn.mnhn.fr/" + (/^FR/.test(z[0]) ? "site/natura2000/" : "zone/znieff/") + z[0];
+    var url = "https://inpn.mnhn.fr/" + z[0];
     var part = z[3] >= 95 ? "tout le site" : z[3] < 5 ? "en limite" : z[3] + " % du site";
     return esc(z[2]) + ' : <a href="' + url + '" target="_blank" rel="noopener">' + esc(z[1]) + '</a> <span class="part">(' + part + ")</span>";
   }
@@ -219,10 +240,9 @@
     var h = '<button class="revenir" type="button" id="revenir">' + FLECHE + "Tous les sites</button>";
     h += '<h2 tabindex="-1">' + esc(s.nom) + '</h2><p class="lieu">' + esc(s.secteur) + "</p>";
     h += '<p class="recit">' + esc(s.description) + "</p>";
-    if (!s.localise) h += '<p class="avis">L\'emplacement de ce site n\'est pas diffusé.</p>';
 
     var voisins = sites.filter(function (x) { return x.projet === s.projet && x !== s; });
-    h += '<section class="projet" style="--c:' + p.couleur + '"><h3><span class="pastille"></span>' + esc(p.titre) + "</h3><p>" + esc(p.texte) + "</p>";
+    h += '<section class="projet p-' + p.id + '"><h3><span class="pastille"></span>' + esc(p.titre) + "</h3><p>" + esc(p.texte) + "</p>";
     if (voisins.length) {
       h += '<p class="voisins">Même projet : ' + voisins.map(function (v) {
         return '<button type="button" data-code="' + v.code + '">' + esc(v.nom) + "</button>";
@@ -232,7 +252,8 @@
 
     h += '<dl class="reperes">' + [
       ["Milieu", s.milieu],
-      ["Surface", s.nonLocalise ? "environ " + surface(s) : surface(s) + " (mesurée sur le contour)"],
+      ["Surface", surface(s.ha) + " (mesurée sur le contour)"],
+      ["Communes", s.communes.length > 1 ? s.communes.map(function (c) { return c[0] + " " + surface(c[1]); }).join(", ") : ""],
       ["Altitude", s.altitude],
       ["Cadre", s.cadre],
       ["Accès", s.acces]
@@ -242,15 +263,15 @@
 
     h += "<h3>Suivis et gestion</h3>" + puces(s.actions.map(esc));
     if (s.especes.length) h += "<h3>Espèces</h3>" + puces(s.especes.map(esc));
-    if (s.zonages) {
-      h += "<h3>Natura 2000 et ZNIEFF</h3>";
-      h += s.zonages.length ? puces(s.zonages.map(zonage)) : '<p class="sans-zonage">Aucun zonage sur le site.</p>';
-    }
+    h += "<h3>Zonages de protection et d'inventaire</h3>";
+    h += s.zonages.length ? puces(s.zonages.map(zonage)) : '<p class="sans-zonage">Ni Natura 2000, ni arrêté de protection de biotope, ni ZNIEFF.</p>';
+    if (s.averifier) h += '<p class="avis"><b>À vérifier.</b> ' + esc(s.averifier) + "</p>";
     return h + '<p class="sources">Sources : ' + esc(s.sources.join(" ; ")) + ".</p>";
   }
 
   function ouvrir(code, sansHistorique) {
     var s = parCode[code];
+    afficher("carte");
     var avant = choisi;
     choisi = code;
     if (avant) survoler(avant, false);
@@ -262,7 +283,7 @@
     $("vue-fiche").querySelector("h2").focus({ preventScroll: true });
     document.title = s.nom + " · Sites en gestion · CEN Corse";
     if (!sansHistorique) history.pushState(null, "", "#" + code);
-    if (carte) { if (s.localise) cadrer([code]); else voirCorse(); }
+    if (carte) cadrer([code]);
   }
 
   function fermer(sansHistorique) {
@@ -278,8 +299,30 @@
     voirCorse();
   }
 
+  /* ---------- Vues ---------- */
+  var surfaces = null;
+  function afficher(vue) {
+    var s = vue === "surfaces";
+    if ($("surfaces").hidden !== s) return;
+    $("surfaces").hidden = !s;
+    $("atelier").hidden = s;
+    document.querySelectorAll("[data-vue]").forEach(function (a) {
+      if (a.dataset.vue === vue) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    if (s) {
+      document.title = "Surfaces · Sites en gestion · CEN Corse";
+      if (surfaces) surfaces.mesurer();
+      else surfaces = window.CEN_SURFACES(sites, projets, { esc: esc, surface: surface, ouvrir: ouvrir });
+    } else {
+      document.title = "Sites en gestion · CEN Corse";
+      if (carte) carte.invalidateSize({ animate: false });
+    }
+  }
+
   function suivreAdresse() {
     var code = location.hash.slice(1);
+    afficher(code === "surfaces" ? "surfaces" : "carte");
+    if (code === "surfaces") return;
     if (Object.prototype.hasOwnProperty.call(parCode, code)) { if (code !== choisi) ouvrir(code, true); }
     else if (choisi) fermer(true);
   }
@@ -288,7 +331,7 @@
   if (window.L) creerCarte();
   else $("carte").innerHTML = '<p style="padding:80px 24px">La carte n\'a pas pu être chargée. Les fiches restent consultables.</p>';
 
-  ajouterContours(window.CEN_CONTOURS);
+  ajouterContours();
   sites.forEach(function (s) { s.texte = textes(s); });
   lister();
 
@@ -323,20 +366,15 @@
     else carte.removeLayer(zonages[v]);
   });
 
-  // Contours non diffusés : lus dans le navigateur, jamais envoyés
-  $("fichier").addEventListener("change", function () {
-    var champ = this;
-    var f = champ.files[0];
-    if (!f) return;
-    f.text().then(function (t) {
-      var n = ajouterContours(JSON.parse(t)).length;
-      $("message").textContent = n
-        ? n + (n > 1 ? " sites ajoutés" : " site ajouté") + " à la carte, pour cette visite seulement."
-        : "Aucun site connu dans ce fichier.";
-      lister();
-    }).catch(function () {
-      $("message").textContent = "Ce fichier n'a pas pu être lu : il faut un GeoJSON de contours.";
-    }).then(function () { champ.value = ""; });
+  document.querySelector(".vues").addEventListener("click", function (e) {
+    var a = e.target.closest("[data-vue]");
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    if (a.hasAttribute("aria-current")) return;
+    if (a.dataset.vue === "surfaces") history.pushState(null, "", "#surfaces");
+    else history.pushState(null, "", choisi ? "#" + choisi : location.pathname + location.search);
+    suivreAdresse();
+    if (a.dataset.vue === "carte" && !choisi) voirCorse();
   });
 
   /* Thème clair / sombre, partagé avec la page des outils et ProView */

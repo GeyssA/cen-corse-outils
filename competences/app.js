@@ -213,8 +213,8 @@
   function rayon(r0, r1, a) { const [x0, y0] = pol(r0, a), [x1, y1] = pol(r1, a); return `M${x0.toFixed(1)},${y0.toFixed(1)}L${x1.toFixed(1)},${y1.toFixed(1)}`; }
   const raccourci = (s, n = 36) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1) > 20 ? s.lastIndexOf(' ', n - 1) : n - 1) + '…');
 
-  const rapport = () => { const r = $('#arbre').getBoundingClientRect(); return r.width && r.height ? r.width / r.height : 1; };
-  const poserVB = () => $('#arbre').setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  const rapport = () => { const r = $('#dessin-arbre').getBoundingClientRect(); return r.width && r.height ? r.width / r.height : 1; };
+  const poserVB = () => $('#dessin-arbre').setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
   function cadrer(cx, cy, h) { const k = rapport(); vb = { x: cx - (h * k) / 2, y: cy - h / 2, w: h * k, h }; poserVB(); }
   const toutVoir = () => cadrer(0, 0, VB_H);
 
@@ -314,7 +314,7 @@
       <text y="-10" class="c1">CEN Corse</text>
       <text y="12" class="c2">${B.g != null ? `${B.g}/100` : `${toutes.filter(visible).length} compétences`}</text>
       <text y="27" class="c3">${B.g != null ? `carte ${TIERS[B.palier].nom}` : ''}</text></g>`;
-    $('#arbre').innerHTML = h;
+    $('#dessin-arbre').innerHTML = h;
 
     // légende : seulement ce qui est présent à l'écran
     const presents = new Set(doms.flatMap((d) => d.bs.flatMap((b) => b.vis.map(etatC))));
@@ -351,7 +351,7 @@
   }
 
   function brancherArbre() {
-    const svg = $('#arbre');
+    const svg = $('#dessin-arbre');
     const cadre = $('.arbre-cadre');
     const tip = $('#bulle');
     const pt = (e) => { const r = svg.getBoundingClientRect(); return [vb.x + ((e.clientX - r.left) / r.width) * vb.w, vb.y + ((e.clientY - r.top) / r.height) * vb.h]; };
