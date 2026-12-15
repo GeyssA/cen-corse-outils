@@ -12,7 +12,7 @@ Tout se passe dans `outils.js` :
 3. enregistrer et pousser.
 
 - `statut` : `en-ligne`, `beta` ou `en-preparation` (une carte en préparation n'a pas de lien, elle affiche « Bientôt disponible »).
-- `depot` (`proprietaire/depot`) et, au besoin, `chemin` : la carte affiche la date du dernier commit, lue sur l'API GitHub.
+- `depot` (`proprietaire/depot`) et, au besoin, `chemin` : la carte affiche un lien vers le code source.
 - Nouvelle famille d'outils : ajouter une entrée dans `sections` (`teinte` : `vert`, `bleu` ou `orange`, les trois couleurs du logo).
 - Nouveau pictogramme : ajouter un tracé SVG (grille 24 × 24) dans `ICONES`, dans `index.html`.
 

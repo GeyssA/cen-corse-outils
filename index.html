@@ -280,7 +280,6 @@
   .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 400 12px/1.4 var(--mono); color: var(--discret); }
   .meta span { display: inline-flex; align-items: center; gap: 5px; }
   .meta svg { width: 13px; height: 13px; }
-  .meta .maj:empty { display: none; }
   .actions { display: flex; align-items: center; gap: 8px; position: relative; z-index: 1; }
   .ouvrir {
     display: inline-flex; align-items: center; gap: 6px;
@@ -401,7 +400,6 @@
     };
     var FLECHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
     var CADENAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
-    var HORLOGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
     var CODE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>';
     var STATUTS = { "en-ligne": "En ligne", "beta": "Bêta", "en-preparation": "En préparation" };
 
@@ -410,7 +408,7 @@
     function esc(s) {
       return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
         return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-      });
+      }).replace(/ (?=[:;?!»])/g, "\u00a0"); // pas de deux-points en début de ligne
     }
     function sansAccents(s) {
       return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -438,7 +436,6 @@
       });
       h += '<div class="outil-pied"><div class="meta">';
       if (o.acces) h += "<span>" + CADENAS + esc(o.acces) + "</span>";
-      if (o.depot) h += '<span class="maj" data-depot="' + esc(o.depot) + '" data-chemin="' + esc(o.chemin || "") + '"></span>';
       h += '</div><div class="actions">';
       if (o.depot) h += '<a class="lien-code" href="' + esc(lienDepot(o)) + '" target="_blank" rel="noopener" title="Code source sur GitHub" aria-label="Code source de ' + esc(o.nom) + ' sur GitHub">' + CODE + "</a>";
       h += actif ? '<span class="ouvrir" aria-hidden="true">Ouvrir' + FLECHE + "</span>" : '<span class="bientot">Bientôt disponible</span>';
@@ -493,44 +490,6 @@
       document.getElementById("vide-terme").textContent = terme;
     }
 
-    /* Date de dernière mise à jour, lue sur GitHub */
-    var rtf = new Intl.RelativeTimeFormat("fr", { numeric: "auto" });
-    function ilYa(date) {
-      var s = (date - Date.now()) / 1000;
-      var pas = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
-      for (var k = 0; k < pas.length; k++) {
-        if (Math.abs(s) >= pas[k][1]) return rtf.format(Math.round(s / pas[k][1]), pas[k][0]);
-      }
-      return "à l'instant";
-    }
-    var requetes = {};
-    function derniereMaj(depot, chemin) {
-      var cle = "cen-maj:" + depot + ":" + chemin;
-      if (requetes[cle]) return requetes[cle];
-      var memo = null;
-      try { memo = sessionStorage.getItem(cle); } catch (e) {}
-      if (memo) return (requetes[cle] = Promise.resolve(memo));
-      var url = "https://api.github.com/repos/" + depot + "/commits?per_page=1" + (chemin ? "&path=" + encodeURIComponent(chemin) : "");
-      return (requetes[cle] = fetch(url, { headers: { Accept: "application/vnd.github+json" } })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) {
-          var d = j && j[0] && j[0].commit && j[0].commit.committer && j[0].commit.committer.date;
-          if (d) { try { sessionStorage.setItem(cle, d); } catch (e) {} }
-          return d || null;
-        })
-        .catch(function () { return null; }));
-    }
-    function afficherMaj() {
-      document.querySelectorAll(".maj[data-depot]").forEach(function (el) {
-        derniereMaj(el.dataset.depot, el.dataset.chemin).then(function (d) {
-          if (!d) return;
-          var date = new Date(d);
-          el.innerHTML = HORLOGE + "Mis à jour " + ilYa(date);
-          el.title = date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-        });
-      });
-    }
-
     /* Thème clair / sombre */
     (function () {
       var bouton = document.getElementById("theme-switch");
@@ -554,7 +513,6 @@
     })();
 
     rendre();
-    afficherMaj();
     document.getElementById("annee").textContent = new Date().getFullYear();
 
     var champ = document.getElementById("recherche");

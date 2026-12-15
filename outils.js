@@ -14,8 +14,8 @@
  *   lien        adresse de l'outil (vide si en préparation)
  *   acces       mention courte sur l'accès : "Compte CEN", "Mot de passe partagé"… (facultatif)
  *   liens       autres liens [{ label, url }] (facultatif)
- *   depot       "proprietaire/depot" sur GitHub : affiche la date de dernière mise à jour (facultatif)
- *   chemin      sous-dossier du dépôt à suivre, si l'outil n'en occupe qu'une partie (facultatif)
+ *   depot       "proprietaire/depot" sur GitHub : affiche le lien vers le code source (facultatif)
+ *   chemin      sous-dossier du dépôt, si l'outil n'en occupe qu'une partie (facultatif)
  *   contenu     liste de ce que l'outil contient ou contiendra (facultatif)
  *   motsCles    mots pour la recherche (facultatif)
  */

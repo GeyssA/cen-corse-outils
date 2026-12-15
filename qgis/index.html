@@ -306,7 +306,7 @@
     <div><b>${Q.outils.length - nbExt}</b><span>outils natifs et flux</span></div>
     <div><b>${Q.recettes.length}</b><span>pas-à-pas</span></div>
     <p class="verif">${I.verifie ? `Versions vérifiées sur le dépôt officiel le ${dateLongue(I.verifie)}` : ''}${I.qgis ? ` · QGIS actuel : ${esc(I.qgis)}` : ''}</p>`;
-  $('#pied-verif').textContent = I.verifie ? `Versions et compatibilité lues sur plugins.qgis.org le ${dateLongue(I.verifie)}. Mise à jour : node qgis/outils/maj-index.js` : '';
+  $('#pied-verif').textContent = I.verifie ? `Versions et compatibilité lues sur plugins.qgis.org le ${dateLongue(I.verifie)}.` : '';
 
   // ------------------------------------------------ extensions
   const indispensables = Q.outils.filter((o) => o.essentiel);
