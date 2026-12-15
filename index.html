@@ -9,12 +9,12 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f3f5f0">
 <script>
-  // Thème choisi avant l'affichage (évite un flash) : choix mémorisé, sinon celui du système.
+  // Thème choisi avant l'affichage (évite un flash) : choix mémorisé, sinon clair.
   // Même clé que ProView, publié sur le même domaine : le choix vaut pour les deux.
   (function () {
     var t = null;
     try { t = localStorage.getItem("proview.theme"); } catch (e) {}
-    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    if (t !== "dark") t = "light";
     document.documentElement.dataset.theme = t;
     document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#0f1412" : "#f3f5f0";
   })();
@@ -535,7 +535,6 @@
     (function () {
       var bouton = document.getElementById("theme-switch");
       var racine = document.documentElement;
-      function choix() { try { return localStorage.getItem("proview.theme"); } catch (e) { return null; } }
       function appliquer(t) {
         racine.dataset.theme = t;
         document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#0f1412" : "#f3f5f0";
@@ -547,10 +546,6 @@
         var t = racine.dataset.theme === "dark" ? "light" : "dark";
         try { localStorage.setItem("proview.theme", t); } catch (e) {}
         appliquer(t);
-      });
-      // tant que rien n'est choisi, on suit le système
-      matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) {
-        if (!choix()) appliquer(e.matches ? "dark" : "light");
       });
       // changement fait dans un autre onglet (ProView compris)
       window.addEventListener("storage", function (e) {

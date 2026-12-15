@@ -23,3 +23,11 @@ py -m http.server 8795
 ```
 
 puis ouvrir http://localhost:8795.
+
+## Sites en gestion (`sites/`)
+
+- `sites.js` : les fiches (description, projet, suivis, sources), à modifier à la main.
+- `contours.js` : les contours, générés depuis la couche SIG des sites gérés par `maj-contours.py` (mode d'emploi en tête du script).
+
+Le dépôt est public : le script écarte les sites marqués `non_diffusion = 1`, qui apparaissent dans la liste sans être localisés.
+Leurs contours peuvent être ouverts depuis un fichier local, dans le navigateur ; ce fichier ne doit jamais être versé ici.

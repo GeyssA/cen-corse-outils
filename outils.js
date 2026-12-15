@@ -101,6 +101,20 @@ window.CEN_OUTILS = {
       motsCles: "app mobile android iphone saisie terrain observation dictee"
     },
     {
+      id: "sites",
+      section: "cartes",
+      nom: "Sites en gestion",
+      accroche: "Tous les sites que gère le CEN Corse, sur une carte, avec leur fiche.",
+      description: "Pour chaque site : sa description, le projet dans lequel il s'inscrit, ses milieux et espèces, les suivis menés et les zonages Natura 2000 et ZNIEFF. Fonds IGN : plan, photo aérienne, relief LiDAR.",
+      icone: "carte",
+      logo: "assets/logo-sites.svg",
+      statut: "en-ligne",
+      lien: "sites/",
+      depot: "GeyssA/cen-corse-outils",
+      chemin: "sites",
+      motsCles: "sites gestion carte conservatoire foncier natura 2000 znieff anchusa buglosse silene cistude goeland audouin mesures compensatoires ajaccio porto-vecchio"
+    },
+    {
       id: "serpentinites",
       section: "cartes",
       nom: "Flore des serpentinites",

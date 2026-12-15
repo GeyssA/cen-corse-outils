@@ -1,0 +1,3 @@
+*non-diffuses*
+*.geojson
+__pycache__/
