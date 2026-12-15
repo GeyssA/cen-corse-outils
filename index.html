@@ -7,6 +7,18 @@
 <title>Outils du CEN Corse</title>
 <meta name="description" content="Les outils numériques du Conservatoire d'espaces naturels de Corse : base de données, validation, application terrain, suivi des projets, charte graphique.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3f5f0">
+<script>
+  // Thème choisi avant l'affichage (évite un flash) : choix mémorisé, sinon celui du système.
+  // Même clé que ProView, publié sur le même domaine : le choix vaut pour les deux.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("proview.theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+    document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#0f1412" : "#f3f5f0";
+  })();
+</script>
 <link rel="icon" type="image/svg+xml" href="assets/logo-outils.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -15,6 +27,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500&display=swap" rel="stylesheet">
 <style>
   :root {
+    color-scheme: light;
     /* Couleurs du logo CEN Corse */
     --vert: #78b01c;
     --vert-texte: #4c7a0e;
@@ -44,6 +57,31 @@
     --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   }
 
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --vert: #86bf2a;
+    --vert-texte: #a5d25a;
+    --vert-fond: #1f2b14;
+    --bleu: #7ea8f0;
+    --bleu-texte: #94b7f4;
+    --bleu-fond: #18243a;
+    --orange: #e08a34;
+    --orange-texte: #f0a860;
+    --orange-fond: #33230f;
+
+    --encre: #eef2ee;
+    --texte: #d3dad5;
+    --texte-2: #a5b0aa;
+    --discret: #86948d;
+    --papier: #0f1412;
+    --carte: #171d1b;
+    --ligne: #26302c;
+    --ligne-forte: #3a4641;
+
+    --ombre: 0 1px 2px rgba(0, 0, 0, .3);
+    --ombre-survol: 0 16px 36px -14px rgba(0, 0, 0, .7), 0 2px 6px rgba(0, 0, 0, .3);
+  }
+
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
@@ -67,6 +105,19 @@
   header.haut { padding: 26px 0 0; }
   .haut .conteneur { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
   .logo img { display: block; height: 50px; width: auto; }
+  :root[data-theme="dark"] .logo { background: #fff; border-radius: 12px; padding: 8px 10px; margin: -8px -10px; } /* logo officiel inchangé, sur plaque blanche */
+  .haut-droite { display: flex; align-items: center; gap: 14px; flex: none; }
+
+  /* Interrupteur clair / sombre (le même que ProView) */
+  .theme-switch { flex: none; padding: 2px; border: 0; background: none; cursor: pointer; border-radius: 999px; color: var(--discret); }
+  .theme-switch:focus-visible { border-radius: 999px; outline-offset: 2px; }
+  .ts-track { position: relative; display: flex; align-items: center; justify-content: space-between; width: 54px; height: 28px; padding: 0 7px; border-radius: 999px; background: var(--ligne); border: 1px solid var(--ligne-forte); transition: background .2s; }
+  .ts-thumb { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--carte); color: var(--orange-texte); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .22s cubic-bezier(.3, .7, .4, 1); }
+  .ts-thumb .moon, :root[data-theme="dark"] .ts-thumb .sun { display: none; }
+  :root[data-theme="dark"] .ts-thumb { transform: translateX(26px); color: var(--bleu-texte); }
+  :root[data-theme="dark"] .ts-thumb .moon { display: block; }
+  .theme-switch:hover .ts-track { border-color: var(--discret); }
+
   .etiquette {
     font: 500 11.5px/1 var(--mono);
     letter-spacing: .08em;
@@ -122,7 +173,7 @@
     transition: border-color .15s, box-shadow .15s;
   }
   .recherche input::placeholder { color: var(--discret); }
-  .recherche input:focus { outline: none; border-color: var(--bleu); box-shadow: 0 0 0 4px rgba(10, 69, 147, .12); }
+  .recherche input:focus { outline: none; border-color: var(--bleu); box-shadow: 0 0 0 4px color-mix(in srgb, var(--bleu) 14%, transparent); }
   .recherche kbd {
     position: absolute; right: 12px; top: 50%; translate: 0 -50%;
     font: 500 12px/1 var(--mono); color: var(--discret);
@@ -202,6 +253,8 @@
   .statut.en-ligne i { animation: pouls 2.4s ease-in-out infinite; }
   .statut.beta { color: #8a5a00; background: #fbf3e0; border-color: #efdfb8; }
   .statut.en-preparation { color: var(--discret); }
+  :root[data-theme="dark"] .statut.en-ligne { color: #8fd07a; background: #17281a; border-color: #28452b; }
+  :root[data-theme="dark"] .statut.beta { color: #f0c262; background: #2e2512; border-color: #4c3d1c; }
   .statut.en-preparation i { background: transparent; border: 1.5px solid currentColor; width: 8px; height: 8px; }
   @keyframes pouls { 0%, 100% { box-shadow: 0 0 0 0 rgba(44, 110, 27, .35); } 50% { box-shadow: 0 0 0 4px rgba(44, 110, 27, 0); } }
 
@@ -284,7 +337,19 @@
       <a class="logo" href="./" aria-label="Accueil des outils du CEN Corse">
         <img src="assets/logo.png" alt="Conservatoire d'espaces naturels de Corse" width="560" height="179">
       </a>
-      <span class="etiquette">Outils internes</span>
+      <div class="haut-droite">
+        <span class="etiquette">Outils internes</span>
+        <button class="theme-switch" id="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Thème sombre" title="Passer en thème sombre">
+          <span class="ts-track">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+            <span class="ts-thumb">
+              <svg class="sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+              <svg class="moon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+            </span>
+          </span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -465,6 +530,33 @@
         });
       });
     }
+
+    /* Thème clair / sombre */
+    (function () {
+      var bouton = document.getElementById("theme-switch");
+      var racine = document.documentElement;
+      function choix() { try { return localStorage.getItem("proview.theme"); } catch (e) { return null; } }
+      function appliquer(t) {
+        racine.dataset.theme = t;
+        document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#0f1412" : "#f3f5f0";
+        bouton.setAttribute("aria-checked", String(t === "dark"));
+        bouton.title = t === "dark" ? "Passer en thème clair" : "Passer en thème sombre";
+      }
+      appliquer(racine.dataset.theme === "dark" ? "dark" : "light");
+      bouton.addEventListener("click", function () {
+        var t = racine.dataset.theme === "dark" ? "light" : "dark";
+        try { localStorage.setItem("proview.theme", t); } catch (e) {}
+        appliquer(t);
+      });
+      // tant que rien n'est choisi, on suit le système
+      matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) {
+        if (!choix()) appliquer(e.matches ? "dark" : "light");
+      });
+      // changement fait dans un autre onglet (ProView compris)
+      window.addEventListener("storage", function (e) {
+        if (e.key === "proview.theme" && (e.newValue === "light" || e.newValue === "dark")) appliquer(e.newValue);
+      });
+    })();
 
     rendre();
     afficherMaj();
