@@ -1,25 +1,34 @@
-"""Régénère sites/contours.js depuis la couche du foncier géré par le CEN Corse.
+"""Régénère sites/contours.js et les exports SIG depuis la couche du foncier géré par le CEN Corse.
 
     py sites/maj-contours.py <foncier_cen_corse.gpkg>
 
 La couche a un polygone par site et un champ « code » (celui de sites.js). Pour ajouter ou corriger
-un site : modifier la couche dans QGIS, relancer ce script, puis compléter la fiche dans sites.js.
+un site : modifier la couche dans QGIS, compléter la fiche dans sites.js, puis relancer ce script.
 
 Calculs, refaits à chaque passage :
 - surface géodésique sur l'ellipsoïde GRS80 (le Lambert-93 surestime les surfaces d'environ 0,4 % en Corse) ;
 - surface par commune (contours de geo.api.gouv.fr) ;
 - part du site en Natura 2000, en arrêté de protection de biotope et en ZNIEFF (couches INPN de la Géoplateforme).
 
-Dépendances : geopandas, pandas, pyproj. Il faut une connexion internet.
+Exports, dans sites/export/ : sites-cen-corse.gpkg et sites-cen-corse-shp.zip, avec deux couches chacun,
+sites_en_gestion et sites_hors_gestion. Contours non simplifiés, en Lambert-93 (EPSG:2154) ; attributs tirés de sites.js.
+Pour refaire seulement les exports après une retouche des fiches :
+
+    py sites/maj-contours.py <foncier_cen_corse.gpkg> --exports
+
+Dépendances : geopandas, pandas, pyproj. Il faut une connexion internet, sauf avec --exports.
 """
 import http.client
 import io
 import json
 import pathlib
+import re
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
+import zipfile
 
 import geopandas as gpd
 import pandas as pd
@@ -90,13 +99,73 @@ def hectares(geom_wgs84):
     return abs(GRS80.geometry_area_perimeter(geom_wgs84)[0]) / 1e4
 
 
+def lire_js(nom):
+    """Objet JavaScript affecté à window.… dans sites.js ou contours.js."""
+    texte = (ICI / nom).read_text(encoding="utf-8")
+    chaine = r'"(?:\\.|[^"\\])*"'
+    texte = re.sub(chaine + r"|/\*.*?\*/", lambda m: m[0] if m[0][0] == '"' else "", texte, flags=re.S)
+    texte = re.sub(chaine + r"|(\w+)\s*:", lambda m: f'"{m[1]}":' if m[1] else m[0], texte)
+    return json.loads(texte[texte.index("{"):texte.rindex("}") + 1])
+
+
+def exporter(l93):
+    """Écrit le GeoPackage et le Shapefile zippé. Noms de champs de dix caractères au plus, pour le .shp."""
+    donnees = lire_js("sites.js")
+    projets = {p["id"]: p["titre"] for p in donnees["projets"]}
+    calculs = {f["properties"]["code"]: f["properties"] for f in lire_js("contours.js")["features"]}
+    cadres = {
+        "convention": "convention de gestion", "dpm": "occupation du domaine public maritime",
+        "ore": "obligation réelle environnementale", "inconnu": "à préciser",
+    }
+    formes = dict(zip(l93.code, l93.geometry))
+    lignes = []
+    for s in donnees["sites"]:
+        c = calculs[s["code"]]
+        forme = formes[s["code"]]
+        lignes.append({
+            "code": s["code"],
+            "nom": s["nom"],
+            "statut": donnees["statuts"][s["statut"]]["court"] if "statut" in s else "en gestion",
+            "commune": ", ".join(n for n, _ in c["communes"]),
+            "projet": projets[s["projet"]],
+            "milieu": s["milieu"],
+            "cadre": cadres[s["maitrise"]],
+            "debut": s.get("debut"),
+            "fin": s.get("fin"),
+            "surf_ha": c["ha"],
+            "decl_ha": s["declaree"],
+            "prot_pct": round(100 * c["protege"]),
+            "znieff_pct": round(100 * c["inventorie"]),
+            "a_verifier": s.get("averifier"),
+            "geometry": forme if forme.geom_type == "MultiPolygon" else shapely.MultiPolygon([forme]),
+        })
+    g = gpd.GeoDataFrame(lignes, crs=2154).astype({"debut": "Int32", "fin": "Int32", "prot_pct": "int32", "znieff_pct": "int32"})
+    couches = {"sites_en_gestion": g[g.statut == "en gestion"], "sites_hors_gestion": g[g.statut != "en gestion"]}
+
+    dossier = ICI / "export"
+    dossier.mkdir(exist_ok=True)
+    gpkg = dossier / "sites-cen-corse.gpkg"
+    gpkg.unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        for nom, couche in couches.items():
+            couche.to_file(gpkg, layer=nom, driver="GPKG", engine="pyogrio")
+            couche.to_file(pathlib.Path(tmp) / f"{nom}.shp", encoding="UTF-8", engine="pyogrio")
+        with zipfile.ZipFile(dossier / "sites-cen-corse-shp.zip", "w", zipfile.ZIP_DEFLATED) as z:
+            for f in sorted(pathlib.Path(tmp).iterdir()):
+                z.write(f, f.name)
+    print("export : " + ", ".join(f"{nom} ({len(c)} sites, {c.surf_ha.sum():.1f} ha)" for nom, c in couches.items()))
+
+
 def main():
-    if len(sys.argv) != 2:
+    options = sys.argv[2:]
+    if len(sys.argv) < 2 or options not in ([], ["--exports"]):
         raise SystemExit(__doc__)
     sites = gpd.read_file(sys.argv[1])
     assert sites.code.is_unique, "Un seul polygone (ou multipolygone) par code"
     l93 = sites.to_crs(2154)
     l93["geometry"] = l93.geometry.make_valid()
+    if options:
+        return exporter(l93)
     wgs = l93.to_crs(4326)
     com = communes()
     couches = [(nom, pre, zonage(c)) for c, nom, pre in ZONAGES]
@@ -152,6 +221,7 @@ def main():
         encoding="utf-8",
     )
     print(f"contours.js : {len(entites)} sites, {sum(e['properties']['ha'] for e in entites):.1f} ha")
+    exporter(l93)
 
 
 if __name__ == "__main__":

@@ -104,15 +104,15 @@ window.CEN_OUTILS = {
       id: "sites",
       section: "cartes",
       nom: "Sites en gestion",
-      accroche: "Tout le foncier géré par le CEN Corse : la carte, les fiches et les surfaces.",
-      description: "Pour chaque site : sa description, le projet dans lequel il s'inscrit, ses espèces, les suivis menés et les zonages. La vue Surfaces calcule les hectares par projet, milieu, commune et cadre, et suit les échéances des conventions.",
+      accroche: "Tout le foncier géré par le CEN Corse : la carte, les fiches, les surfaces et les couches SIG.",
+      description: "Pour chaque site : sa description, le projet dans lequel il s'inscrit, ses espèces, les suivis menés et les zonages. La vue Surfaces calcule les hectares par projet, milieu, commune et cadre, et suit les échéances des conventions. Les contours se téléchargent en Shapefile ou en GeoPackage.",
       icone: "carte",
       logo: "assets/logo-sites.svg",
       statut: "en-ligne",
       lien: "sites/",
       depot: "GeyssA/cen-corse-outils",
       chemin: "sites",
-      motsCles: "sites gestion carte conservatoire foncier surface surfaces hectares convention ore echeance commune natura 2000 znieff anchusa buglosse silene cistude goeland audouin mesures compensatoires ajaccio porto-vecchio"
+      motsCles: "sites gestion carte sig qgis export shapefile shp geopackage gpkg conservatoire foncier surface surfaces hectares convention ore echeance commune natura 2000 znieff anchusa buglosse silene cistude goeland audouin mesures compensatoires ajaccio porto-vecchio"
     },
     {
       id: "serpentinites",

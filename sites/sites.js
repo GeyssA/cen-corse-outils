@@ -1,5 +1,5 @@
 /*
- * Fiches des sites en gestion du CEN Corse.
+ * Fiches des sites du CEN Corse.
  * Ce fichier se modifie à la main ; contours, surfaces, communes et zonages viennent de
  * contours.js, calculé par maj-contours.py.
  *
@@ -12,13 +12,38 @@
  *   groupe      grand type de milieu, pour les totaux
  *   maitrise    "convention", "dpm" (domaine public maritime), "ore" ou "inconnu"
  *   debut, fin  années de l'engagement ; fin absente si l'échéance n'a pas été retrouvée
- *   tacite      true : reconduction tacite
  *   declaree    surface en hectares écrite dans les documents, pour comparaison
- *   statut      "signature" : engagement pas encore signé, hors des totaux
+ *   statut      absent : site en gestion, compté dans les totaux ; sinon une clé de « statuts »
  *   averifier   point à confirmer en interne
  *   sources     documents d'où viennent les informations
+ *
+ * Sites comptés : ceux de la couche SIG des sites gérés au 31 décembre 2025 (enregistrée en juillet 2026),
+ * moins Pantano, dont la gestion s'est arrêtée à cette date.
+ * Après une modification, relancer maj-contours.py : les exports SIG reprennent ces fiches.
  */
 window.CEN_SITES = {
+  statuts: {
+    signature: {
+      court: "en cours de signature",
+      texte: "Engagements en cours de signature : le site n'est pas encore compté dans les totaux."
+    },
+    autorisation: {
+      titre: "Autorisation d'intervenir, sans gestion active",
+      court: "autorisation sans gestion active",
+      texte: "Le CEN Corse garde l'autorisation d'y intervenir pour le Silène velouté, sans y mener de gestion active. Le site n'est pas compté dans les totaux."
+    },
+    confirmer: {
+      titre: "Convention à confirmer",
+      court: "à confirmer",
+      texte: "Le site n'est pas compté dans les totaux tant que sa gestion n'est pas confirmée."
+    },
+    terminee: {
+      titre: "Gestion terminée",
+      court: "gestion terminée",
+      texte: "Le CEN Corse ne gère plus ce site. Il reste sur la carte pour mémoire, hors des totaux."
+    }
+  },
+
   projets: [
     {
       id: "buglosse",
@@ -46,7 +71,7 @@ window.CEN_SITES = {
       nom: "Basse vallée du Tavignanu",
       titre: "Zones humides de la basse vallée du Tavignanu",
       couleur: "#f2a600", sombre: "#d28e05",
-      texte: "Un ensemble de prairies humides, de marais et de forêt alluviale, suivi en accord avec les propriétaires et les éleveurs qui l'utilisent."
+      texte: "Un ensemble de prairies humides, de marais et de forêt alluviale, suivi à partir de 2013 en accord avec les propriétaires et les éleveurs."
     },
     {
       id: "silene",
@@ -60,7 +85,7 @@ window.CEN_SITES = {
       nom: "Massif de Tenda",
       titre: "Sites en convention du massif de Tenda",
       couleur: "#008a17", sombre: "#0aac23",
-      texte: "Deux sites voisins gérés en convention avec leurs propriétaires : un étang et une forêt relictuelle de pins laricio."
+      texte: "Deux sites voisins en convention avec leurs propriétaires : une forêt relictuelle de pins laricio et un étang, suivi jusqu'en 2025."
     },
     {
       id: "compensation",
@@ -74,7 +99,7 @@ window.CEN_SITES = {
       nom: "Mines du Cap Corse",
       titre: "Anciennes mines à chauves-souris du Cap Corse",
       couleur: "#ec4647", sombre: "#eb6263",
-      texte: "Deux anciennes mines d'antimoine fermées par des grilles à barreaux horizontaux : les chauves-souris passent, pas les visiteurs. Le CEN Corse y travaille depuis 2005, avec le Groupe Chiroptères Corse, et vérifie l'état des grilles."
+      texte: "Deux anciennes mines d'antimoine fermées par des grilles à barreaux horizontaux : les chauves-souris passent, pas les visiteurs. Le CEN Corse y est intervenu à partir de 2005, avec le Groupe Chiroptères Corse."
     }
   ],
 
@@ -151,24 +176,24 @@ window.CEN_SITES = {
     },
     {
       code: "PANT", nom: "Pantano", projet: "tenda",
-      groupe: "Zones humides et prairies", maitrise: "convention", debut: 2016, declaree: 3.553,
-      averifier: "Conventions de cinq ans signées en 2016 : reconduction à confirmer. La couche SIG 2025 ne contient que l'étang (0,21 ha) ; le contour affiché est celui des parcelles en convention.",
+      groupe: "Zones humides et prairies", maitrise: "convention", statut: "terminee", debut: 2016, fin: 2025, declaree: 3.553,
+      averifier: "La couche SIG 2025 ne contient que l'étang (0,21 ha) ; le contour affiché est celui des parcelles qui étaient en convention.",
       milieu: "Zone humide",
       description: "Petit étang installé dans une dépression entre deux vallons, au sud du massif de Tenda, entouré de maquis, de ronciers et d'une saulaie. Il abrite une population isolée de Cistude d'Europe, une tortue d'eau douce.",
       especes: ["Cistude d'Europe", "Héron cendré", "Aigrette garzette", "Martin-pêcheur d'Europe"],
       actions: [
-        "Suivi de la Cistude depuis 2020 : capture-marquage-recapture et radio-pistage",
-        "Suivi du niveau d'eau par sonde depuis 2020",
+        "Suivi de la Cistude à partir de 2020 : capture-marquage-recapture et radio-pistage",
+        "Suivi du niveau d'eau par sonde à partir de 2020",
         "Inventaires de la faune"
       ],
-      cadre: "Convention avec les propriétaires depuis 2016",
+      cadre: "Conventions avec les propriétaires, de 2016 à 2025",
       acces: "Terrains privés et pâturés, pas d'accès aménagé.",
       sources: ["Suivi du site de l'étang de Pantano, 2022", "Rapport d'activité 2024"]
     },
     {
       code: "VETR", nom: "Vetrice", projet: "tenda",
       groupe: "Forêt", maitrise: "convention", debut: 2011, fin: 2021, declaree: 1.88,
-      averifier: "La convention de 2011, signée pour dix ans, est arrivée à échéance : renouvellement à confirmer.",
+      averifier: "Convention de dix ans échue depuis 2021. Le site est compté parce qu'il figure dans la couche SIG 2025 des sites gérés : renouvellement à confirmer.",
       milieu: "Forêt montagnarde", altitude: "1 100 m",
       description: "L'une des dernières forêts de pins laricio du massif de Tenda : environ 5 hectares de vieux arbres sur un versant nord, sur un sous-bois de bruyères. Le Pin maritime la concurrence et le risque d'incendie est fort.",
       especes: ["Pin laricio de Corse", "Sittelle corse", "Bec-croisé des sapins", "Pic épeiche"],
@@ -199,6 +224,7 @@ window.CEN_SITES = {
     {
       code: "ASPR", nom: "Aspretto", projet: "audouin",
       groupe: "Littoral", maitrise: "convention", debut: 2022, fin: 2027, declaree: 1.6,
+      averifier: "Compté parce qu'il figure dans la couche SIG 2025 des sites gérés et que la convention court jusqu'en 2027 : maintien en gestion à confirmer.",
       milieu: "Littoral, jetée portuaire",
       description: "Jetée de la base navale d'Aspretto, où le Goéland d'Audouin niche depuis 1990. La colonie réunit selon les années 70 à 100 % des couples nicheurs de France.",
       especes: ["Goéland d'Audouin"],
@@ -256,20 +282,19 @@ window.CEN_SITES = {
     },
     {
       code: "CAMP", nom: "Campitellu", projet: "buglosse",
-      groupe: "Littoral", maitrise: "dpm", debut: 2000, declaree: 0.01,
-      averifier: "Absent de la couche SIG 2025, présent dans le tableau foncier de décembre 2024.",
+      groupe: "Littoral", maitrise: "dpm", statut: "terminee", debut: 2000, declaree: 0.01,
+      averifier: "Date de fin de gestion à préciser.",
       milieu: "Littoral, dunes sableuses", altitude: "1 m",
       description: "Plage d'environ 700 mètres de long. La Buglosse crépue n'y a plus été vue depuis 2000, malgré l'arrachage des griffes de sorcière, la pose de ganivelles et des essais de semis.",
       especes: ["Panicaut maritime", "Roquette de mer", "Lys de mer"],
       actions: ["Contrôle des panneaux et des mises en défens", "Réflexion sur une réintroduction de la Buglosse crépue"],
-      cadre: "Autorisation d'occupation du domaine public maritime, depuis 2000",
+      cadre: "Autorisation d'occupation du domaine public maritime, à partir de 2000",
       acces: "Plage ouverte au public, très fréquentée l'été.",
       sources: ["Livret des sites, 2018", "Rapport d'activité 2024"]
     },
     {
       code: "ZIGL", nom: "Ziglione", projet: "silene",
-      groupe: "Littoral", maitrise: "dpm", debut: 2000, declaree: 0.023,
-      averifier: "Absent de la couche SIG 2025, présent dans le tableau foncier de décembre 2024.",
+      groupe: "Littoral", maitrise: "dpm", statut: "autorisation", debut: 2000, declaree: 0.023,
       milieu: "Îlot rocheux", altitude: "5 m",
       description: "Îlot du golfe de Porto-Vecchio, à 170 mètres de la côte. Le Silène velouté s'y développe bien depuis l'élimination du figuier de Barbarie. Une colonie de hérons s'y est installée : 35 nids comptés en 2022.",
       especes: ["Silène velouté", "Héron garde-bœufs", "Aigrette garzette"],
@@ -280,8 +305,7 @@ window.CEN_SITES = {
     },
     {
       code: "STAG", nom: "Stagnolu", projet: "silene",
-      groupe: "Littoral", maitrise: "dpm", debut: 2000, declaree: 0.008,
-      averifier: "Absent de la couche SIG 2025, présent dans le tableau foncier de décembre 2024.",
+      groupe: "Littoral", maitrise: "dpm", statut: "autorisation", debut: 2000, declaree: 0.008,
       milieu: "Îlot rocheux", altitude: "1 m",
       description: "Îlot étroit et allongé du golfe de Porto-Vecchio, à 175 mètres de la côte. C'est lui qui porte la plus grande population de Silène velouté des sept stations suivies, avec quelques pieds albinos.",
       especes: ["Silène velouté"],
@@ -292,8 +316,7 @@ window.CEN_SITES = {
     },
     {
       code: "CORN", nom: "Cornuta", projet: "silene",
-      groupe: "Littoral", maitrise: "convention", debut: 2000, declaree: 0.06,
-      averifier: "Absent de la couche SIG 2025, présent dans le tableau foncier de décembre 2024.",
+      groupe: "Littoral", maitrise: "convention", statut: "autorisation", debut: 2000, declaree: 0.06,
       milieu: "Îlot rocheux", altitude: "2 m",
       description: "Îlot du golfe de San Ciprianu, à 350 mètres de la côte. Le Silène velouté en a disparu en 2002 ; une réintroduction tentée en 2017 n'a pas pris.",
       especes: ["Goéland leucophée"],
@@ -304,8 +327,7 @@ window.CEN_SITES = {
     },
     {
       code: "ROSC", nom: "Roscana", projet: "silene",
-      groupe: "Littoral", maitrise: "dpm", debut: 2000, declaree: 0.03,
-      averifier: "Absent de la couche SIG 2025, présent dans le tableau foncier de décembre 2024.",
+      groupe: "Littoral", maitrise: "dpm", statut: "autorisation", debut: 2000, declaree: 0.03,
       milieu: "Îlot rocheux", altitude: "8 m",
       description: "Îlot du golfe de Pinarellu, à 900 mètres de la côte. Le Silène velouté y tient avec très peu de pieds (13 en 2022), à côté du Phyllodactyle d'Europe, un petit gecko des îles.",
       especes: ["Silène velouté", "Phyllodactyle d'Europe"],
@@ -316,44 +338,44 @@ window.CEN_SITES = {
     },
     {
       code: "SIAL", nom: "Sialiccia", projet: "tavignanu",
-      groupe: "Zones humides et prairies", maitrise: "convention", debut: 2013, tacite: true, declaree: 105.463,
-      averifier: "Absent de la couche SIG 2025 et du rapport d'activité 2024, présent dans le tableau foncier de décembre 2024.",
+      groupe: "Zones humides et prairies", maitrise: "convention", statut: "terminee", debut: 2013, declaree: 105.463,
+      averifier: "Date de fin de gestion à préciser.",
       milieu: "Ripisylve, prairies humides, marais", altitude: "10 m",
-      description: "Le plus grand site du Conservatoire : prairies, roselières, marais et forêt alluviale à frênes le long de l'Arena, à un kilomètre de l'étang de Diane. Chevaux, brebis et vaches y pâturent.",
+      description: "Prairies, roselières, marais et forêt alluviale à frênes le long de l'Arena, à un kilomètre de l'étang de Diane. Chevaux, brebis et vaches y pâturent.",
       especes: ["Tortue d'Hermann", "Cistude d'Europe", "Martin-pêcheur d'Europe", "Frêne à feuilles étroites"],
       actions: ["Visite annuelle des berges en canoë, sur 14 points", "Suivi des habitats, des oiseaux et des tortues", "Échanges avec les éleveurs sur leurs pratiques"],
-      cadre: "Conventions avec les propriétaires depuis 2013, par périodes de cinq ans",
+      cadre: "Conventions avec les propriétaires à partir de 2013, par périodes de cinq ans",
       acces: "Terrains privés et pâturés, pas d'accès public.",
       sources: ["Livret des sites, 2018", "Suivi du site de Sialiccia, 2023", "Rapport d'activité 2024"]
     },
     {
       code: "SPER", nom: "Spergane", projet: "mines",
-      groupe: "Anciennes mines", maitrise: "convention", debut: 2013, tacite: true, declaree: 0.32,
-      averifier: "Absent de la couche SIG 2025, présent dans le tableau foncier de décembre 2024.",
+      groupe: "Anciennes mines", maitrise: "convention", statut: "terminee", debut: 2013, declaree: 0.32,
+      averifier: "Date de fin de gestion à préciser.",
       milieu: "Ancienne mine, chênaie verte", altitude: "20 m",
       description: "Cinq galeries d'une mine d'antimoine exploitée de 1863 à 1919, aujourd'hui gîte du Petit Rhinolophe, une chauve-souris protégée.",
       especes: ["Petit Rhinolophe"],
       actions: ["Contrôle de la grille et du panneau à l'entrée"],
-      cadre: "Convention avec la commune depuis 2013, par périodes de cinq ans",
+      cadre: "Convention avec la commune à partir de 2013, par périodes de cinq ans",
       acces: "Entrée interdite : gîte à chauves-souris et risque d'accident.",
       sources: ["Livret des sites, 2018", "Mines de Spergane et Guadigliolu, 2022"]
     },
     {
       code: "GUAD", nom: "Guadigliolu", projet: "mines",
-      groupe: "Anciennes mines", maitrise: "convention", debut: 2005, tacite: true, declaree: 0.0603,
-      averifier: "Absent de la couche SIG 2025, présent dans le tableau foncier de décembre 2024.",
+      groupe: "Anciennes mines", maitrise: "convention", statut: "terminee", debut: 2005, declaree: 0.0603,
+      averifier: "Date de fin de gestion à préciser.",
       milieu: "Ancienne mine",
       description: "Ancienne mine d'antimoine exploitée de 1851 à 1918. Il en reste une galerie inondée d'une centaine de mètres, fréquentée par le Petit Rhinolophe.",
       especes: ["Petit Rhinolophe"],
       actions: ["Contrôle de la grille et du panneau à l'entrée"],
-      cadre: "Convention de 2005, puis convention avec le propriétaire depuis 2012, par périodes de cinq ans",
+      cadre: "Convention de 2005, puis convention avec le propriétaire à partir de 2012, par périodes de cinq ans",
       acces: "Entrée interdite : gîte à chauves-souris et risque d'accident.",
       sources: ["Livret des sites, 2018", "Mines de Spergane et Guadigliolu, 2022"]
     },
     {
       code: "MURA", nom: "Muratellu", projet: "compensation",
-      groupe: "Forêt", maitrise: "convention", debut: 2017, fin: 2037, declaree: 1.6,
-      averifier: "Absent des couches SIG et du tableau foncier : seule la convention, signée jusqu'en 2037, l'atteste.",
+      groupe: "Forêt", maitrise: "convention", statut: "confirmer", debut: 2017, fin: 2037, declaree: 1.6,
+      averifier: "Convention signée jusqu'en 2037, mais site absent des couches SIG et du tableau foncier.",
       milieu: "Chênaie verte, affleurements rocheux", altitude: "150 m",
       description: "Compensation d'un programme immobilier à Porto-Vecchio : une parcelle de chênes verts, entourée de terrains où vit la Tortue d'Hermann. L'objectif est d'y ouvrir des milieux qui lui conviennent.",
       especes: ["Tortue d'Hermann (alentours)"],
@@ -365,14 +387,14 @@ window.CEN_SITES = {
     {
       code: "FIGA", nom: "Figarella", projet: "compensation",
       groupe: "Maquis", maitrise: "ore", statut: "signature", declaree: 88.8,
-      averifier: "Obligations réelles environnementales mises au point en juillet 2026 ; aucune version signée retrouvée. Hors des totaux en attendant.",
+      averifier: "Dix obligations réelles environnementales de trente ans prévues ; aucune version signée retrouvée en décembre 2026.",
       milieu: "Mosaïque de maquis, pâtures et boisements",
       description: "Deuxième îlot de compensation de la route « Pénétrante Est d'Ajaccio ». Pâturages, prairies de fauche et maquis s'y mêlent : la gestion se construit avec les propriétaires et les éleveurs.",
       especes: ["Tortue d'Hermann"],
-      actions: ["État initial écologique", "Plan de gestion 2026–2031, en relecture au conseil scientifique"],
+      actions: ["État initial écologique", "Plan de gestion 2026–2031, finalisé en novembre 2026"],
       cadre: "Obligations réelles environnementales en cours de signature",
       acces: "Terrains privés, pas d'accès public.",
-      sources: ["Rapport d'activité 2024", "Plan de gestion 2026–2031, version provisoire"]
+      sources: ["Rapport d'activité 2024", "Plan de gestion 2026–2031"]
     }
   ]
 };

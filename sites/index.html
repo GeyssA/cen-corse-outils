@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sites en gestion · CEN Corse</title>
-<meta name="description" content="Tout le foncier géré par le Conservatoire d'espaces naturels de Corse : carte des sites, fiches, surfaces mesurées et engagements.">
+<meta name="description" content="Tout le foncier géré par le Conservatoire d'espaces naturels de Corse : carte des sites, fiches, surfaces mesurées, engagements et exports SIG.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f3f5f0">
 <script>
@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha256-eSrJl9z2rm9kPrTi3uRjDIXnBWUmvY+4X/6Dxn1sQbQ=" crossorigin="">
 <link rel="stylesheet" href="sites.css">
 </head>
 <body>
@@ -75,7 +76,17 @@
         <label class="case"><input type="checkbox" value="natura">Natura 2000</label>
         <label class="case"><input type="checkbox" value="znieff">ZNIEFF 1</label>
       </div>
-      <button class="ensemble" id="ensemble" type="button">Toute la Corse</button>
+      <div class="gestes">
+        <button class="ensemble" id="ensemble" type="button">Toute la Corse</button>
+        <details class="exporter" id="exporter">
+          <summary class="ensemble">Exporter</summary>
+          <div class="formats">
+            <a href="export/sites-cen-corse.gpkg" download><b>GeoPackage</b><span>.gpkg, pour QGIS</span></a>
+            <a href="export/sites-cen-corse-shp.zip" download><b>Shapefile</b><span>.shp, dans un dossier zippé</span></a>
+            <p>Contours complets et fiche de chaque site, en Lambert-93. Les sites hors gestion sont dans une couche à part.</p>
+          </div>
+        </details>
+      </div>
     </div>
   </main>
 
@@ -97,7 +108,7 @@
 
       <section>
         <h2>Tous les sites à la même échelle</h2>
-        <p>Contours réels, du plus grand au plus petit. Les îlots éloignés d'un même site sont rapprochés. Cliquez sur une forme pour la voir sur la carte.</p>
+        <p>Contours réels des sites en gestion, du plus grand au plus petit. Les îlots éloignés d'un même site sont rapprochés. Cliquez sur une forme pour la voir sur la carte.</p>
         <div class="cles"><ul class="legende" id="s-projets"></ul><p class="echelle" id="s-echelle"></p></div>
         <div class="planche" id="s-planche"></div>
       </section>
@@ -123,7 +134,7 @@
         </div>
         <div>
           <h2>Durée des engagements</h2>
-          <p>Partie claire : les années à venir déjà garanties. Trait estompé : échéance inconnue ou reconduction tacite.</p>
+          <p>Partie claire : les années à venir déjà garanties. Trait estompé : échéance inconnue.</p>
           <div class="durees" id="s-durees"></div>
         </div>
       </section>
@@ -131,7 +142,11 @@
       <section>
         <div class="titre-choix">
           <h2>Surfaces mesurées et surfaces déclarées</h2>
-          <button class="bouton" id="s-csv" type="button">Télécharger le tableau (CSV)</button>
+          <p class="telecharger">Télécharger
+            <button class="bouton" id="s-csv" type="button">Tableau .csv</button>
+            <a class="bouton" href="export/sites-cen-corse.gpkg" download>GeoPackage .gpkg</a>
+            <a class="bouton" href="export/sites-cen-corse-shp.zip" download>Shapefile .shp</a>
+          </p>
         </div>
         <p>Mesurée : calculée sur le contour. Déclarée : tableau foncier de décembre 2024 ou, à défaut, couche SIG 2025, convention ou plan de gestion.</p>
         <div class="defile"><table id="s-table"></table></div>
@@ -144,7 +159,7 @@
         </div>
         <div>
           <h2>Méthode</h2>
-          <p>Surfaces géodésiques calculées sur l'ellipsoïde GRS80. Le Lambert-93, plan, donne environ 0,4 % de plus en Corse. Contours : couches SIG du Conservatoire et cadastre. Zonages : INPN, par croisement avec chaque contour ; une surface couverte par plusieurs zonages n'est comptée qu'une fois, dans le plus protecteur. Les ZNIEFF sont des inventaires, sans portée réglementaire.</p>
+          <p>Sites comptés : ceux de la couche SIG des sites gérés au 31 décembre 2025, sans Pantano, dont la gestion s'est arrêtée à cette date. Surfaces géodésiques calculées sur l'ellipsoïde GRS80. Le Lambert-93, plan, donne environ 0,4 % de plus en Corse. Contours : couches SIG du Conservatoire et cadastre. Zonages : INPN, par croisement avec chaque contour ; une surface couverte par plusieurs zonages n'est comptée qu'une fois, dans le plus protecteur. Les ZNIEFF sont des inventaires, sans portée réglementaire.</p>
         </div>
       </section>
     </div>
@@ -153,6 +168,9 @@
 
   <noscript>Cette carte a besoin de JavaScript.</noscript>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha256-B+bKcaW22DWnw4A/tITwpuXw3L+hMUB2Zu256TFlZPk=" crossorigin=""></script>
+  <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha256-Hmz4yz61/ZCYeaob82o4P7UGyaWy27+rq85lopTdH8s=" crossorigin=""></script>
+  <script src="fond.js"></script>
   <script src="sites.js"></script>
   <script src="contours.js"></script>
   <script src="surfaces.js"></script>

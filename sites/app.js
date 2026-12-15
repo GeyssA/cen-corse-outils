@@ -4,6 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var donnees = window.CEN_SITES;
   var sites = donnees.sites;
+  var statuts = donnees.statuts;
   var projets = {};
   donnees.projets.forEach(function (p) { projets[p.id] = p; });
   var parCode = {};
@@ -22,6 +23,8 @@
     return ha < 1 ? nombre(Math.round(ha * 1000) * 10, 0) + " m²" : nombre(ha, ha < 100 ? 1 : 0) + " ha";
   }
   function enVigueur(l) { return l.filter(function (s) { return !s.statut; }); }
+  // Sites montrés avec leur projet : en gestion, ou sur le point de l'être
+  function suivi(s) { return !s.statut || s.statut === "signature"; }
   function somme(l) { return l.reduce(function (t, s) { return t + s.ha; }, 0); }
 
   // Surfaces, communes et zonages calculés par maj-contours.py
@@ -47,9 +50,8 @@
   var points = {};    // code -> point ou groupe de points qui le porte
   var visibles = {};  // codes retenus par la recherche
   var choisi = null;
-  var reperes, fonds, zonages, horsPlan;
-  // Emprise du Plan IGN autour de la Corse : au-delà, les tuiles sont blanches
-  var EMPRISE_PLAN = [[43.27, 9.82], [41.2, 9.585], [41.265, 8.31], [41.965, 8.37], [42.1, 6], [43.27, 6]];
+  var GRIS = "#7c8a92";
+  var reperes, fonds, zonages;
 
   function ign(couche, jeu, format, options) {
     return L.tileLayer(
@@ -60,6 +62,22 @@
     );
   }
 
+  // Fond dessiné par fond.js ; sans WebGL, le Plan IGN le remplace
+  function plan() {
+    var gl = null;
+    try { gl = window.maplibregl && L.maplibreGL && document.createElement("canvas").getContext("webgl2"); } catch (e) {}
+    if (!gl) return ign("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "PM_0_19", "png", { bounds: [[41, 6.5], [43.9, 10]] });
+    return L.maplibreGL({
+      style: window.CEN_FOND(document.documentElement.dataset.theme), fadeDuration: 0,
+      attributionControl: { customAttribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://openfreemap.org/">OpenFreeMap</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a>, © <a href="https://www.ign.fr/">IGN</a>' }
+    });
+  }
+  function teinterPlan(theme) {
+    if (!fonds || !fonds.plan.getMaplibreMap) return;
+    fonds.plan.options.style = window.CEN_FOND(theme);
+    if (fonds.plan.getMaplibreMap()) fonds.plan.getMaplibreMap().setStyle(fonds.plan.options.style, { diff: false });
+  }
+
   function creerCarte() {
     carte = L.map("carte", { zoomControl: false, minZoom: 7, maxZoom: 19, zoomSnap: 0.5, maxBounds: [[40.6, 6.8], [43.8, 11.3]] });
     L.control.zoom({ position: "bottomright", zoomInTitle: "Zoomer", zoomOutTitle: "Dézoomer" }).addTo(carte);
@@ -67,7 +85,7 @@
     carte.attributionControl.setPrefix(false);
 
     fonds = {
-      plan: ign("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "PM_0_19", "png", { className: "fond-plan", bounds: [[41, 6.5], [43.9, 10]] }),
+      plan: plan(),
       photo: ign("ORTHOIMAGERY.ORTHOPHOTOS", "PM", "jpeg", {}),
       relief: ign("IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW", "PM_0_18", "png", { className: "fond-relief", maxNativeZoom: 18 })
     };
@@ -77,9 +95,6 @@
       znieff: ign("Patrinat_ZNIEFF1", "PM_6_16", "png", inpn)
     };
     fonds.plan.addTo(carte);
-    horsPlan = L.polygon([[[38, 2], [46, 2], [46, 16], [38, 16]], EMPRISE_PLAN], {
-      stroke: false, fillOpacity: 1, interactive: false, className: "hors-plan", pane: "tilePane", renderer: L.svg({ pane: "tilePane", padding: 1 })
-    }).addTo(carte);
     reperes = L.layerGroup().addTo(carte);
     voirCorse();
     carte.on("zoomend", dessinerReperes);
@@ -90,9 +105,8 @@
   }
 
   function style(code, fort) {
-    var c = projets[parCode[code].projet].couleur;
-    var attente = parCode[code].statut === "signature";
-    return { color: c, weight: fort ? 4 : 2.5, dashArray: attente ? "7 6" : null, fillColor: c, fillOpacity: (fort ? 0.34 : 0.22) / (attente ? 2 : 1) };
+    var s = parCode[code], c = suivi(s) ? projets[s.projet].couleur : GRIS;
+    return { color: c, weight: (fort ? 4 : 2.5) - (suivi(s) ? 0 : 1), dashArray: s.statut ? "7 6" : null, fillColor: c, fillOpacity: (fort ? 0.34 : 0.22) / (s.statut ? 2 : 1) };
   }
 
   function ajouterContours() {
@@ -125,6 +139,7 @@
       var b = parCode[code].partie.b;
       var ll = proche ? L.latLng(b.getNorth(), b.getCenter().lng) : b.getCenter();
       var px = carte.latLngToLayerPoint(ll);
+      if (!proche && !suivi(parCode[code])) { petitRepere(code, ll); return; }
       // Les points qui se touchent à l'écran sont réunis
       var p = !proche && paquets.find(function (q) { return q.px.distanceTo(px) < 30; });
       if (!p) { p = { px: px, codes: [], lls: [] }; paquets.push(p); }
@@ -172,6 +187,18 @@
     });
   }
 
+  // Site hors gestion : un point discret, le nom au survol
+  function petitRepere(code, ll) {
+    points[code] = L.marker(ll, {
+      alt: parCode[code].nom, zIndexOffset: -500,
+      icon: L.divIcon({ className: "repere petit", html: "<i></i>", iconSize: [20, 20] })
+    }).bindTooltip(esc(parCode[code].nom), { className: "nom", direction: "right", offset: [8, 0], opacity: 1 })
+      .on("click", function () { ouvrir(code); })
+      .on("mouseover", function () { survoler(code, true); })
+      .on("mouseout", function () { survoler(code, false); })
+      .addTo(reperes);
+  }
+
   function cadrer(codes) {
     var b = L.latLngBounds([]);
     codes.forEach(function (c) { if (contours[c]) b.extend(contours[c].getBounds()); });
@@ -193,9 +220,18 @@
   /* ---------- Liste ---------- */
   function textes(s) {
     var p = projets[s.projet];
-    return sansAccents([s.nom, s.secteur, s.milieu, s.description, s.cadre, p.nom, p.titre,
+    return sansAccents([s.nom, s.secteur, s.milieu, s.description, s.cadre, p.nom, p.titre, s.statut && statuts[s.statut].court,
       s.especes.join(" "), s.actions.join(" "),
       (s.zonages || []).map(function (z) { return z.join(" "); }).join(" ")].join(" "));
+  }
+
+  function ligne(s) {
+    return '<li><button class="site" type="button" data-code="' + s.code + '"><b>' + esc(s.nom) + '</b><span class="ha">' + surface(s.ha) +
+      '</span><span class="ou">' + esc(s.secteur) + " · " + esc(s.milieu) + (s.statut === "signature" ? " · " + statuts.signature.court : "") + "</span></button></li>";
+  }
+  function groupe(classe, nom, ha, l) {
+    return '<section class="groupe ' + classe + '"><h2><span class="pastille"></span>' + esc(nom) + (ha ? '<span class="ha">' + ha + "</span>" : "") +
+      "</h2><ul>" + l.map(ligne).join("") + "</ul></section>";
   }
 
   function lister() {
@@ -207,19 +243,18 @@
     retenus.forEach(function (s) { visibles[s.code] = true; });
 
     $("liste").innerHTML = donnees.projets.map(function (p) {
-      var l = retenus.filter(function (s) { return s.projet === p.id; });
-      if (!l.length) return "";
-      return '<section class="groupe p-' + p.id + '"><h2><span class="pastille"></span>' + esc(p.nom) + (l.length > 1 && enVigueur(l).length ? '<span class="ha">' + surface(somme(enVigueur(l))) + "</span>" : "") + "</h2><ul>" +
-        l.map(function (s) {
-          return '<li><button class="site" type="button" data-code="' + s.code + '"><b>' + esc(s.nom) + '</b><span class="ha">' + surface(s.ha) +
-            '</span><span class="ou">' + esc(s.secteur) + " · " + esc(s.milieu) + (s.statut ? " · en cours de signature" : "") + "</span></button></li>";
-        }).join("") + "</ul></section>";
+      var l = retenus.filter(function (s) { return s.projet === p.id && suivi(s); });
+      var g = enVigueur(l);
+      return l.length ? groupe("p-" + p.id, p.nom, l.length > 1 && g.length ? surface(somme(g)) : "", l) : "";
+    }).join("") + Object.keys(statuts).map(function (id) {
+      var l = retenus.filter(function (s) { return s.statut === id && !suivi(s); });
+      return l.length ? groupe("hors", statuts[id].titre, "", l) : "";
     }).join("");
 
-    var v = enVigueur(retenus), attente = retenus.length - v.length;
-    $("compte").textContent = v.length + (v.length > 1 ? " sites" : " site") + (mots.length ? " sur " + enVigueur(sites).length : "") +
+    var v = enVigueur(retenus), attente = retenus.filter(suivi).length - v.length, autres = retenus.length - v.length - attente;
+    $("compte").textContent = v.length + (v.length > 1 ? " sites" : " site") + " en gestion" + (mots.length ? " sur " + enVigueur(sites).length : "") +
       (v.length ? ", " + (somme(v) < 1 ? surface(somme(v)) : nombre(somme(v), somme(v) < 100 ? 1 : 0) + " ha") : "") +
-      (attente ? (v.length ? ", et " : " ; ") + attente + " en cours de signature" : "");
+      (attente ? ", " + attente + " en cours de signature" : "") + (autres ? ", " + autres + " hors gestion" : "");
     $("vide").hidden = retenus.length > 0;
     dessinerReperes();
   }
@@ -239,14 +274,15 @@
     var p = projets[s.projet];
     var h = '<button class="revenir" type="button" id="revenir">' + FLECHE + "Tous les sites</button>";
     h += '<h2 tabindex="-1">' + esc(s.nom) + '</h2><p class="lieu">' + esc(s.secteur) + "</p>";
+    if (s.statut) h += '<p class="etat">' + esc(statuts[s.statut].texte) + "</p>";
     h += '<p class="recit">' + esc(s.description) + "</p>";
 
     var voisins = sites.filter(function (x) { return x.projet === s.projet && x !== s; });
     h += '<section class="projet p-' + p.id + '"><h3><span class="pastille"></span>' + esc(p.titre) + "</h3><p>" + esc(p.texte) + "</p>";
     if (voisins.length) {
       h += '<p class="voisins">Même projet : ' + voisins.map(function (v) {
-        return '<button type="button" data-code="' + v.code + '">' + esc(v.nom) + "</button>";
-      }).join(", ") + "</p>";
+        return '<span><button type="button" data-code="' + v.code + '">' + esc(v.nom) + "</button>";
+      }).join(",</span> ") + "</span></p>";
     }
     h += "</section>";
 
@@ -312,7 +348,7 @@
     if (s) {
       document.title = "Surfaces · Sites en gestion · CEN Corse";
       if (surfaces) surfaces.mesurer();
-      else surfaces = window.CEN_SURFACES(sites, projets, { esc: esc, surface: surface, ouvrir: ouvrir });
+      else surfaces = window.CEN_SURFACES(sites, projets, statuts, { esc: esc, surface: surface, ouvrir: ouvrir });
     } else {
       document.title = "Sites en gestion · CEN Corse";
       if (carte) carte.invalidateSize({ animate: false });
@@ -352,6 +388,14 @@
     if (v) ouvrir(v.dataset.code);
   });
   $("ensemble").addEventListener("click", voirCorse);
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("#exporter summary")) $("exporter").open = false;
+  });
+  $("exporter").addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    this.open = false;
+    this.querySelector("summary").focus();
+  });
   window.addEventListener("popstate", suivreAdresse);
 
   $("couches").addEventListener("change", function (e) {
@@ -360,7 +404,6 @@
     if (e.target.name === "fond") {
       Object.keys(fonds).forEach(function (k) { if (k !== v) carte.removeLayer(fonds[k]); });
       fonds[v].addTo(carte);
-      if (v === "plan") horsPlan.addTo(carte); else carte.removeLayer(horsPlan);
       $("carte").classList.toggle("mer", v === "plan");
     } else if (e.target.checked) zonages[v].addTo(carte);
     else carte.removeLayer(zonages[v]);
@@ -392,9 +435,10 @@
       var t = racine.dataset.theme === "dark" ? "light" : "dark";
       try { localStorage.setItem("proview.theme", t); } catch (e) {}
       appliquer(t);
+      teinterPlan(t);
     });
     window.addEventListener("storage", function (e) {
-      if (e.key === "proview.theme" && (e.newValue === "light" || e.newValue === "dark")) appliquer(e.newValue);
+      if (e.key === "proview.theme" && (e.newValue === "light" || e.newValue === "dark")) { appliquer(e.newValue); teinterPlan(e.newValue); }
     });
   })();
 

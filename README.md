@@ -26,18 +26,22 @@ puis ouvrir http://localhost:8795.
 
 ## Sites en gestion (`sites/`)
 
-Carte, fiches et surfaces de tous les terrains gérés par le CEN Corse.
+Carte, fiches, surfaces et couches SIG de tous les terrains gérés par le CEN Corse.
 
-- `sites.js` : les fiches (description, projet, cadre et durée de la maîtrise, suivis, sources), à modifier à la main.
+- `sites.js` : les fiches (description, projet, cadre et durée de la maîtrise, suivis, sources), à modifier à la main. Le champ `statut` sort un site des totaux : engagement en cours de signature, simple autorisation, gestion à confirmer ou terminée.
 - `contours.js` : les contours et tout ce qui se calcule dessus (surface, communes, zonages). Fichier généré, à ne pas modifier.
-- `maj-contours.py` : régénère `contours.js` depuis la couche SIG du foncier.
+- `export/` : les couches proposées au téléchargement (GeoPackage et Shapefile zippé, Lambert-93). Fichiers générés.
+- `maj-contours.py` : régénère `contours.js` et `export/` depuis la couche SIG du foncier.
 - `app.js` et `surfaces.js` : la carte et la vue « Surfaces ».
+- `fond.js` : le fond « Plan » (OpenStreetMap par OpenFreeMap, relief et courbes de niveau de l'IGN), avec une palette de jour et une de nuit.
 
 Après une modification de la couche dans QGIS :
 
 ```powershell
 py sites/maj-contours.py chemin\vers\foncier_cen_corse.gpkg
 ```
+
+Après une retouche de `sites.js` seulement, ajouter `--exports` : les couches à télécharger reprennent les fiches, sans refaire les calculs.
 
 La couche attend un polygone par site et un champ `code`, le même que dans `sites.js`. Les surfaces sont géodésiques (ellipsoïde GRS80), donc comparables à une contenance cadastrale ; QGIS en Lambert-93 sans ellipsoïde donne environ 0,4 % de plus en Corse.
 
