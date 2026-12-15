@@ -52,7 +52,7 @@ window.CEN_SITES = {
       nom: "Buglosse crépue",
       titre: "Conservation de la Buglosse crépue (Anchusa crispa)",
       couleur: "#257de0", sombre: "#338ced",
-      texte: "Plan national d'actions 2023–2026, animé par le CEN Corse, et Fonds vert (2023–2025, reconduit pour 2026–2029). Mise en défens, restauration des dunes, arrachage des plantes envahissantes, comptages chaque année avec le Conservatoire botanique."
+      texte: "Plan national d'actions 2023–2026, animé par le CEN Corse, et Fonds vert (2023–2025, reconduit pour 2026–2029). Mise en défens, restauration des dunes, arrachage des plantes envahissantes, comptages chaque année."
     },
     {
       id: "olmo",
@@ -133,6 +133,7 @@ window.CEN_SITES = {
     {
       code: "CANN", nom: "Cannella", projet: "buglosse",
       groupe: "Littoral", maitrise: "dpm", debut: 2003, fin: 2029, declaree: 0.1688,
+      averifier: "Contour erroné dans la couche SIG 2025 des sites gérés : il ne correspond pas au périmètre de l'AOT en vigueur, repris ici.",
       milieu: "Littoral, dunes sableuses", altitude: "1 m",
       description: "Petite baie au débouché du ruisseau de Cannella. La dune a été fortement remodelée par les aménagements, justement là où pousse la Buglosse crépue.",
       especes: ["Buglosse crépue", "Panicaut maritime", "Roquette de mer", "Lys de mer"],
@@ -148,6 +149,7 @@ window.CEN_SITES = {
     {
       code: "FAVO", nom: "Favone", projet: "buglosse",
       groupe: "Littoral", maitrise: "dpm", debut: 2003, fin: 2027, declaree: 0.7486,
+      averifier: "Contour erroné dans la couche SIG 2025 des sites gérés : il ne correspond pas au périmètre de l'AOT en vigueur, repris ici.",
       milieu: "Littoral, dunes sableuses", altitude: "2 m",
       description: "Anse d'environ 500 mètres, entre la rivière de Favone au nord et le ruisseau de Cicolellu au sud. La végétation naturelle des dunes y est très appauvrie par la fréquentation et les aménagements.",
       especes: ["Buglosse crépue", "Panicaut maritime", "Roquette de mer", "Lys de mer"],
@@ -175,6 +177,7 @@ window.CEN_SITES = {
     {
       code: "CASE", nom: "Casetta Bianca", projet: "silene",
       groupe: "Littoral", maitrise: "dpm", debut: 1994, fin: 2029, declaree: 0.1118,
+      averifier: "Contour erroné dans la couche SIG 2025 des sites gérés : il ne correspond pas au périmètre de l'AOT en vigueur, repris ici.",
       milieu: "Littoral",
       description: "Station littorale à Silène velouté du golfe de Porto-Vecchio, une plante protégée qui ne pousse que sur quelques côtes de Corse et de Sardaigne. Ses effectifs sont comptés depuis 1996.",
       especes: ["Silène velouté"],
@@ -186,6 +189,7 @@ window.CEN_SITES = {
     {
       code: "PUNT", nom: "Punta Rossa", projet: "silene",
       groupe: "Littoral", maitrise: "dpm", debut: 1994, fin: 2029, declaree: 0.4109,
+      averifier: "Contour erroné dans la couche SIG 2025 des sites gérés : il ne correspond pas au périmètre de l'AOT en vigueur, repris ici.",
       milieu: "Littoral",
       description: "Deuxième station littorale du golfe de Porto-Vecchio. D'une année à l'autre, l'effectif total varie beaucoup avec le nombre de jeunes plants ; celui des pieds fleuris reste à peu près stable.",
       especes: ["Silène velouté"],
