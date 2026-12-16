@@ -59,7 +59,10 @@
           <p class="compte" id="compte" aria-live="polite"></p>
         </div>
         <div id="liste"></div>
-        <div class="vide" id="vide" hidden>Aucun site ne correspond.</div>
+        <div class="vide" id="vide" hidden>
+          <p>Aucun site du CEN ne correspond.</p>
+          <button class="bouton" id="vers-lieux" type="button"></button>
+        </div>
       </div>
       <article id="vue-fiche" hidden></article>
     </aside>
@@ -74,6 +77,17 @@
         </div>
         <label class="case"><input type="checkbox" value="natura">Natura 2000</label>
         <label class="case"><input type="checkbox" value="znieff">ZNIEFF 1</label>
+      </div>
+      <div class="lieux" id="lieux">
+        <div class="champ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+          <input id="lieu" type="text" inputmode="search" enterkeyhint="search" placeholder="Plage, lieu-dit, commune, adresse…" title="Chercher un lieu (Ctrl+K)" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="lieux-liste" aria-autocomplete="list" aria-label="Chercher un lieu en Corse">
+          <button id="lieu-effacer" type="button" aria-label="Effacer le lieu" title="Effacer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div class="resultats" id="lieux-resultats" hidden>
+          <p class="info" id="lieux-info" role="status" hidden></p>
+          <ul id="lieux-liste" role="listbox" aria-label="Lieux trouvés"></ul>
+        </div>
       </div>
       <div class="gestes">
         <button class="ensemble" id="ensemble" type="button">Toute la Corse</button>
@@ -170,6 +184,7 @@
   <script src="sites.js"></script>
   <script src="contours.js"></script>
   <script src="surfaces.js"></script>
+  <script src="recherche-lieux.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

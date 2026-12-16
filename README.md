@@ -33,6 +33,8 @@ Carte, fiches, surfaces et couches SIG de tous les terrains gérés par le CEN C
 - `export/` : les couches proposées au téléchargement (GeoPackage et Shapefile zippé, Lambert-93). Fichiers générés.
 - `maj-contours.py` : régénère `contours.js` et `export/` depuis la couche SIG du foncier.
 - `app.js` et `surfaces.js` : la carte et la vue « Surfaces ». Les fonds (Relief, Plan, Satellite) sont ceux de la carte des serpentinites.
+- `recherche-lieux.js` : la recherche de lieux posée sur la carte (Ctrl+K). Elle réunit les sites du CEN, les noms de lieux de `lieux.js` et les adresses, demandées à la Géoplateforme de l'IGN : le texte saisi lui est donc envoyé.
+- `lieux.js` : environ 34 400 noms de lieux de Corse (IGN, BD TOPO), avec leurs autres graphies. Fichier généré par `py sites/maj-lieux.py`, à relancer une ou deux fois par an (deux à cinq minutes, avec la bibliothèque `shapely`).
 
 Après une modification de la couche dans QGIS :
 

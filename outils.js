@@ -112,7 +112,7 @@ window.CEN_OUTILS = {
       lien: "sites/",
       depot: "GeyssA/cen-corse-outils",
       chemin: "sites",
-      motsCles: "sites gestion carte sig qgis export shapefile shp geopackage gpkg conservatoire foncier surface surfaces hectares convention ore echeance commune natura 2000 znieff anchusa buglosse silene cistude goeland audouin mesures compensatoires ajaccio porto-vecchio"
+      motsCles: "recherche lieu lieu-dit toponyme plage adresse sites gestion carte sig qgis export shapefile shp geopackage gpkg conservatoire foncier surface surfaces hectares convention ore echeance commune natura 2000 znieff anchusa buglosse silene cistude goeland audouin mesures compensatoires ajaccio porto-vecchio"
     },
     {
       id: "serpentinites",

@@ -94,7 +94,7 @@
   }
 
   function voirCorse() {
-    if (carte) carte.fitBounds(CORSE, { paddingTopLeft: [0, carte.getSize().x < 600 ? 46 : 0] });
+    if (carte) carte.fitBounds(CORSE, { paddingTopLeft: [0, carte.getSize().x < 600 ? 92 : 0] });
   }
 
   function style(code, fort) {
@@ -253,6 +253,7 @@
       (v.length ? ", " + (somme(v) < 1 ? surface(somme(v)) : nombre(somme(v), somme(v) < 100 ? 1 : 0) + " ha") : "") +
       (attente ? ", " + attente + " en cours de signature" : "") + (autres ? ", " + autres + " hors gestion" : "");
     $("vide").hidden = retenus.length > 0;
+    $("vers-lieux").textContent = "Chercher « " + $("recherche").value.trim() + " » sur la carte";
     dessinerReperes();
   }
 
@@ -367,6 +368,10 @@
   ajouterContours();
   sites.forEach(function (s) { s.texte = textes(s); });
   lister();
+
+  // Recherche d'un lieu quelconque, sur la carte
+  var lieux = window.CEN_RECHERCHE(carte, sites, statuts, { esc: esc, sansAccents: sansAccents, ouvrir: ouvrir, reduit: reduit });
+  $("vers-lieux").addEventListener("click", function () { lieux.chercher($("recherche").value.trim()); });
 
   $("recherche").addEventListener("input", lister);
   $("liste").addEventListener("click", function (e) {
